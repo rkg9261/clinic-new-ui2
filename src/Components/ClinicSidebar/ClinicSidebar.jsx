@@ -39,81 +39,81 @@ const ClinicSidebar = () => {
   const sidebarRef = useRef(null);
 
   const [user, setUser] = useState(null);
-  const[searchText, setSearchText]= useState("");
-   const fileInputRef = useRef(null);
-     const [showCameraPopup, setShowCameraPopup] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const fileInputRef = useRef(null);
+  const [showCameraPopup, setShowCameraPopup] = useState(false);
 
-    //  api states for search patient
-    const [searchResults, setSearchResults] = useState([]);
-const [searchLoading, setSearchLoading] = useState(false);
-const [searchError, setSearchError] = useState("");
-
-
+  //  api states for search patient
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
 
 
-// search functiom 
-const searchPatientByFileNo = async (fileNumber) => {
-  if (!fileNumber.trim()) {
-    setSearchResults([]);
-    setSearchError("");
-    return;
-  }
 
-  try {
-    setSearchLoading(true);
-    setSearchError("");
 
-    const token = Cookies.get("token");
-
-const response = await axios.get(
-  `${BASE_URL}/api/clinic/patients/search/${fileNumber}`,
-  {
-    headers: {
-      Authorization: `Bearer ${Cookies.get("token")}`,
-    },
-  }
-);
-
-console.log(response.data);
-
-const patient = response.data.data.patient;
-
-setSearchResults(patient ? [patient] : []);
-   
-  } catch (error) {
-    console.log(error);
-
-    setSearchResult(null);
-
-    if (error.response?.status === 404) {
-      setSearchError("Patient not found");
-    } else {
-      setSearchError("Something went wrong");
+  // search functiom 
+  const searchPatientByFileNo = async (fileNumber) => {
+    if (!fileNumber.trim()) {
+      setSearchResults([]);
+      setSearchError("");
+      return;
     }
-  } finally {
-    setSearchLoading(false);
-  }
-};
 
-    //  empty screen sidebar is closed
-    useEffect(() => {
-  const handleOutsideClick = (e) => {
-    if (
-      sidebarOpen &&
-      window.innerWidth <= 1400 &&
-      sidebarRef.current &&
-      !sidebarRef.current.contains(e.target)
-    ) {
-      setSidebarOpen(false);
+    try {
+      setSearchLoading(true);
+      setSearchError("");
+
+      const token = Cookies.get("token");
+
+      const response = await axios.get(
+        `${BASE_URL}/api/clinic/patients/search/${fileNumber}`,
+        {
+          headers: {
+            Authorization: `Bearer ${Cookies.get("token")}`,
+          },
+        }
+      );
+
+      console.log(response.data);
+
+      const patient = response.data.data.patient;
+
+      setSearchResults(patient ? [patient] : []);
+
+    } catch (error) {
+      console.log(error);
+
+      setSearchResult(null);
+
+      if (error.response?.status === 404) {
+        setSearchError("Patient not found");
+      } else {
+        setSearchError("Something went wrong");
+      }
+    } finally {
+      setSearchLoading(false);
     }
   };
 
-  document.addEventListener("mousedown", handleOutsideClick);
+  //  empty screen sidebar is closed
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (
+        sidebarOpen &&
+        window.innerWidth <= 1400 &&
+        sidebarRef.current &&
+        !sidebarRef.current.contains(e.target)
+      ) {
+        setSidebarOpen(false);
+      }
+    };
 
-  return () => {
-    document.removeEventListener("mousedown", handleOutsideClick);
-  };
-}, [sidebarOpen]);
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, [sidebarOpen]);
 
   useEffect(() => {
     const token = Cookies.get("token");
@@ -138,7 +138,7 @@ setSearchResults(patient ? [patient] : []);
     }
   }, [navigate]);
 
-//when click outside then sidebar is close
+  //when click outside then sidebar is close
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -195,36 +195,36 @@ setSearchResults(patient ? [patient] : []);
     navigate("/");
   };
 
-     //camera function
-const openCamera = () => {
-  setShowCameraPopup((prev) => !prev);
-};
+  //camera function
+  const openCamera = () => {
+    setShowCameraPopup((prev) => !prev);
+  };
 
-const handleOpenCamera = () => {
-  setShowCameraPopup(false);
+  const handleOpenCamera = () => {
+    setShowCameraPopup(false);
 
-  if (fileInputRef.current) {
-    fileInputRef.current.click();
-  }
-};
-const handleCameraCapture = (e) => {
-  const file = e.target.files[0];
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+  const handleCameraCapture = (e) => {
+    const file = e.target.files[0];
 
-  if (!file) return;
+    if (!file) return;
 
-  console.log("Captured Image:", file);
+    console.log("Captured Image:", file);
 
-  // Close popup after selecting image
-  setShowCameraPopup(false);
+    // Close popup after selecting image
+    setShowCameraPopup(false);
 
-  // Optional: clear input so the same image can be selected again
-  e.target.value = "";
-};
+    // Optional: clear input so the same image can be selected again
+    e.target.value = "";
+  };
 
   //menu close after clicking 
-const handleMenuClick = () => {
-  setSidebarOpen(false);
-};
+  const handleMenuClick = () => {
+    setSidebarOpen(false);
+  };
 
   return (
     <>
@@ -232,128 +232,129 @@ const handleMenuClick = () => {
 
       <div className="top-navbar-sidebar1-clinic">
 
-        <FaBars  className="mobile-menu-icon"
+        <FaBars className="mobile-menu-icon"
           onClick={() => setSidebarOpen(!sidebarOpen)} />
 
         <h3 className="clinic-title">Clinic Panel </h3>
-            
-                 {/* Center Search Box */}
-<div className="navbar-search-clinic">
 
-  <div className="search-box-wrapper-clinic">
+        {/* Center Search Box */}
+        <div className="navbar-search-clinic">
 
- <div className="search-input-wrapper-clinic">
+          <div className="search-box-wrapper-clinic">
 
-  <input
-    type="text"
-    placeholder="Search File Number..."
-    value={searchText}
-    onChange={(e) => {
-      const value = e.target.value;
-      setSearchText(value);
-      searchPatientByFileNo(value);
-    }}
-    className="navbar-search-input-clinic"
-  />
+            <div className="search-input-wrapper-clinic">
 
-  <div className="camera-wrapper-clinic">
-    <button
-      className="search-camera-btn-clinic"
-      onClick={searchText ? undefined : openCamera}
-    >
-      {searchText ? (
-        <FaSearch className="search-left-icon-clinic" />
-      ) : (
-        <FaCamera className="camera-left-icon-clinic" />
-      )}
-    </button>
+              <input
+                type="text"
+                placeholder="Search File Number..."
+                value={searchText}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSearchText(value);
+                  searchPatientByFileNo(value);
+                }}
+                className="navbar-search-input-clinic"
+              />
 
-    {!searchText && showCameraPopup && (
-      <div className="camera-popup-clinic">
-        <button
-          className="camera-open-btn-clinic"
-          onClick={handleOpenCamera}
-        >
-          📷 Open Camera
-        </button>
-      </div>
-    )}
-  </div>
+              <div className="camera-wrapper-clinic">
+                <button
+                  className="search-camera-btn-clinic"
+                  onClick={searchText ? undefined : openCamera}
+                >
+                  {searchText ? (
+                    <FaSearch className="search-left-icon-clinic" />
+                  ) : (
+                    <FaCamera className="camera-left-icon-clinic" />
+                  )}
+                </button>
 
-</div>
+                {!searchText && showCameraPopup && (
+                  <div className="camera-popup-clinic">
+                    <button
+                      className="camera-open-btn-clinic"
+                      onClick={handleOpenCamera}
+                    >
+                      📷 Open Camera
+                    </button>
+                  </div>
+                )}
+              </div>
 
-    {searchLoading && (
-      <div className="patient-search-card">
-        Searching...
-      </div>
-    )}
+            </div>
 
-{searchResults.length > 0 && (
-  <div className="patient-search-card">
+            {searchLoading && (
+              <div className="patient-search-card">
+                Searching...
+              </div>
+            )}
 
-    {searchResults.map((patient) => (
+            {searchResults.length > 0 && (
+              <div className="patient-search-card">
 
-      <div
-        key={patient.id}
-        className="patient-search-item"
-        onClick={() => {
-          navigate("/homepage", {
-            state: {
-              openPatientPopup: true,
-              patient: patient,
-            },
-          });
+                {searchResults.map((patient) => (
 
-          setSearchText("");
-          setSearchResults([]);
-        }}
-      >
+                  <div
+                    key={patient.id}
+                    className="patient-search-item"
+                    onClick={() => {
+                      navigate("/homepage", {
+                        state: {
+                          openPatientPopup: true,
+                          patient: patient,
+                        },
+                      });
 
-        <div className="patient-search-name">
-          {patient.full_name}
+                      setSearchText("");
+                      setSearchResults([]);
+                    }}
+                  >
+
+                    <div className="patient-search-name">
+                      {patient.full_name}
+                    </div>
+
+                    <div className="patient-search-file">
+                      {patient.file_number}
+                    </div>
+
+                  </div>
+
+                ))}
+
+              </div>
+            )}
+
+            {searchError && (
+              <div className="patient-search-card">
+                {searchError}
+              </div>
+            )}
+
+          </div>
+
+
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            style={{ display: "none" }}
+            onChange={handleCameraCapture}
+          />
+
         </div>
 
-        <div className="patient-search-file">
-          {patient.file_number}
-        </div>
-
-      </div>
-
-    ))}
-
-  </div>
-)}
-
-    {searchError && (
-      <div className="patient-search-card">
-        {searchError}
-      </div>
-    )}
-
-  </div>
-
-
-
-  <input
-    ref={fileInputRef}
-    type="file"
-    accept="image/*"
-    capture="environment"
-    style={{ display: "none" }}
-    onChange={handleCameraCapture}
-  />
-
-</div>
-       
-                 {/* profile */}
+        {/* profile */}
         <div className="profile-wrapper" ref={dropdownRef}>
           <FaUserCircle
             className="profile-icon-sidebar1-clinic"
             onClick={(e) => {
               e.stopPropagation();
-              setShowProfile(!showProfile); }}/>
-           
-                     {/* show profile data */}
+              setShowProfile(!showProfile);
+            }} />
+
+          {/* show profile data */}
           {showProfile && (
             <div className="profile-dropdown">
 
@@ -364,48 +365,47 @@ const handleMenuClick = () => {
                 <p> Mobile : {user?.mobile}</p>
                 <p>Role : {user?.role}</p>
                 <p> ID : {user?.id} </p>
-              </div>   
-                <hr />
+              </div>
+              <hr />
 
-                    {/* profile button */}
+              {/* profile button */}
               <button
-                onClick={() =>navigate("/clinic-profile")}>
-                <FaUserCircle /> Profile  
-               </button>  
+                onClick={() => navigate("/clinic-profile")}>
+                <FaUserCircle /> Profile
+              </button>
 
-              <button onClick={() => navigate("/change-password") }>
-                <FaKey /> Change Password 
-               </button>
-             
+              <button onClick={() => navigate("/change-password")}>
+                <FaKey /> Change Password
+              </button>
+
 
               <button onClick={handleLogout} >
-               <FaSignOutAlt />Logout
+                <FaSignOutAlt />Logout
               </button>
- 
+
 
             </div>
           )}
         </div>
       </div>
 
-                       {/* MOBILE OVERLAY */}
+      {/* MOBILE OVERLAY */}
 
       {sidebarOpen && (
-        <div  className="sidebar-overlay-clinic-sidebar"
-          onClick={() => setSidebarOpen(false)}/>
-       )} 
-           
+        <div className="sidebar-overlay-clinic-sidebar"
+          onClick={() => setSidebarOpen(false)} />
+      )}
 
 
-                         {/* SIDEBAR */}
+
+      {/* SIDEBAR */}
 
       <div
         ref={sidebarRef}
-        className={`sidebar1-clinic ${
-          sidebarOpen
-            ? "sidebar-open"
-            : "sidebar-close"
-        }`}
+        className={`sidebar1-clinic ${sidebarOpen
+          ? "sidebar-open"
+          : "sidebar-close"
+          }`}
       >
         <div className="logo-section-sidebar1-clinic">
 
@@ -424,35 +424,35 @@ const handleMenuClick = () => {
 
         <nav className="navbar-sidebar1-clinic">
 
-                         
-                         
-                         
-                           {/* Dashbord Clinic*/}
-        <NavLink
-  to="/dashboard-clinic"
-  onClick={handleMenuClick}
-  className={({ isActive }) =>
-    isActive
-      ? "menu-btn-sidebar1-clinic active"
-      : "menu-btn-sidebar1-clinic"
-  }
->
-  <FaThLarge /> Dashboard
-</NavLink>
 
 
-                {/* Homepage submenu */}
-         {/* <NavLink to="/homepage"
+
+          {/* Dashbord Clinic*/}
+          <NavLink
+            to="/dashboard-clinic"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaThLarge /> Dashboard
+          </NavLink>
+
+
+          {/* Homepage submenu */}
+          {/* <NavLink to="/homepage"
         onClick={handleMenuClick}
         className={({ isActive }) =>isActive
        ? "menu-btn-sidebar1-clinic active"
        : "menu-btn-sidebar1-clinic"
        }>
        <FaHome /> Homepage</NavLink> */}
-        
- 
 
-               {/* Add Patient submenu */}
+
+
+          {/* Add Patient submenu */}
           <NavLink
             to="/addpatient"
             onClick={handleMenuClick}
@@ -461,18 +461,18 @@ const handleMenuClick = () => {
                 ? "menu-btn-sidebar1-clinic active"
                 : "menu-btn-sidebar1-clinic"
             }>
-          
+
             <FaUserPlus />Add New Patient</NavLink>
-            
-          
-                
 
 
-   
-            
 
 
-                {/* Serivce submenu 
+
+
+
+
+
+          {/* Serivce submenu 
           <NavLink
             to="/services"
             onClick={handleMenuClick}
@@ -498,10 +498,10 @@ const handleMenuClick = () => {
             }>
           
             <FaFolder />Service Category</NavLink>*/}
-            
-          
-                
-                 {/* Service-SubCategory submenu 
+
+
+
+          {/* Service-SubCategory submenu 
           <NavLink
             to="/sub-category"
             onClick={handleMenuClick}
@@ -513,7 +513,7 @@ const handleMenuClick = () => {
           
             <FaClipboardList />Service Sub Category </NavLink>*/}
 
-                  {/* Menu Settings
+          {/* Menu Settings
           <NavLink
             to="/menu-settings"
             onClick={handleMenuClick}
@@ -524,99 +524,122 @@ const handleMenuClick = () => {
             }>
           
            <FaNotesMedical/>Treatment protocol </NavLink> */}
-            
-         
-          
-           {/* Setting submenu */}
-         <div
-  className="settings-dropdown"
-  onMouseEnter={() => setShowSettingMenu(true)}
-  onMouseLeave={() => setShowSettingMenu(false)}
->
-  <div className="menu-btn-sidebar1-clinic settings-btn">
-    <span className="settings-left">
-      <FaCog /> Settings
-    </span>
-
-    <FaChevronDown
-      className={`dropdown-arrow ${
-        showSettingMenu ? "rotate-arrow" : ""
-      }`}
-    />
-  </div>
-
-  {showSettingMenu && (
-    <div className="settings-submenu">
-
-      <NavLink
-        to="/setting-clinics"
-        onClick={handleMenuClick}
-        className={({ isActive }) =>
-          isActive
-            ? "submenu-link active"
-            : "submenu-link"
-        }
-      >
-        Prescription
-      </NavLink>
-
-      <NavLink
-        to="/menu-settings"
-        onClick={handleMenuClick}
-        className={({ isActive }) =>
-          isActive
-            ? "submenu-link active"
-            : "submenu-link"
-        }
-      >
-        Treatment Protocol
-      </NavLink>
-
-    </div>
-  )}
-</div>
-            
-                  {/* Add doctor*/}
-        <NavLink
-  to="/add-doctor"
-  onClick={handleMenuClick}
-  className={({ isActive }) =>
-    isActive
-      ? "menu-btn-sidebar1-clinic active"
-      : "menu-btn-sidebar1-clinic"
-  }
->
-  <FaUserMd /> Add Doctor
-</NavLink>
-          
-                       {/* Add doctor list*/}
-        <NavLink
-  to="/add-doctor-list"
-  onClick={handleMenuClick}
-  className={({ isActive }) =>
-    isActive
-      ? "menu-btn-sidebar1-clinic active"
-      : "menu-btn-sidebar1-clinic"
-  }
->
-  <FaUsers /> Doctor List
-</NavLink>
 
 
-    
-                       {/* appointment time slot page*/}
-        <NavLink
-  to="/time-slot"
-  onClick={handleMenuClick}
-  className={({ isActive }) =>
-    isActive
-      ? "menu-btn-sidebar1-clinic active"
-      : "menu-btn-sidebar1-clinic"
-  }
->
-  <FaCog /> Appointment Time Slot
-</NavLink>
-                    {/* Recharge history */}
+
+          {/* Setting submenu */}
+          <div
+            className="settings-dropdown"
+            onMouseEnter={() => setShowSettingMenu(true)}
+            onMouseLeave={() => setShowSettingMenu(false)}
+          >
+            <div className="menu-btn-sidebar1-clinic settings-btn">
+              <span className="settings-left">
+                <FaCog /> Settings
+              </span>
+
+              <FaChevronDown
+                className={`dropdown-arrow ${showSettingMenu ? "rotate-arrow" : ""
+                  }`}
+              />
+            </div>
+
+            {showSettingMenu && (
+              <div className="settings-submenu">
+
+                <NavLink
+                  to="/setting-clinics"
+                  onClick={handleMenuClick}
+                  className={({ isActive }) =>
+                    isActive
+                      ? "submenu-link active"
+                      : "submenu-link"
+                  }
+                >
+                  Prescription
+                </NavLink>
+
+                <NavLink
+                  to="/menu-settings"
+                  onClick={handleMenuClick}
+                  className={({ isActive }) =>
+                    isActive
+                      ? "submenu-link active"
+                      : "submenu-link"
+                  }
+                >
+                  Treatment Protocol
+                </NavLink>
+
+              </div>
+            )}
+          </div>
+
+          {/* Add doctor*/}
+          <NavLink
+            to="/add-doctor"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaUserMd /> Add Doctor
+          </NavLink>
+
+          {/* Add doctor list*/}
+          <NavLink
+            to="/add-doctor-list"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaUsers /> Doctor List
+          </NavLink>
+
+          {/* Add Coupon */}
+          <NavLink
+            to="/add-coupon"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaUsers /> Add Coupon
+          </NavLink>
+
+          {/* Add Coupon List */}
+          <NavLink
+            to="/add-coupon-list"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaUsers /> Coupon List
+          </NavLink>
+
+          {/* appointment time slot page*/}
+          <NavLink
+            to="/time-slot"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaCog /> Appointment Time Slot
+          </NavLink>
+          {/* Recharge history */}
           {/* <NavLink
             to="/recharge-history"
             onClick={handleMenuClick}
@@ -628,33 +651,33 @@ const handleMenuClick = () => {
           
             <FaHistory />Recharge History</NavLink> */}
 
-                   {/* Add Blog */}
-                        <NavLink
-  to="/admin/add-blog"
-  onClick={handleMenuClick}
-  className={({ isActive }) =>
-    isActive
-      ? "menu-btn-sidebar1-clinic active"
-      : "menu-btn-sidebar1-clinic"
-  }
->
-  <FaPlusCircle /> Add Blog
-</NavLink>
+          {/* Add Blog */}
+          <NavLink
+            to="/admin/add-blog"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaPlusCircle /> Add Blog
+          </NavLink>
 
 
-                   {/* Add Blog */}
-                        <NavLink
-  to="/admin/add-faq"
-  onClick={handleMenuClick}
-  className={({ isActive }) =>
-    isActive
-      ? "menu-btn-sidebar1-clinic active"
-      : "menu-btn-sidebar1-clinic"
-  }
->
-  <FaPlusCircle /> Add FAQ
-</NavLink>
-                    {/* Download submenu */}
+          {/* Add Blog */}
+          <NavLink
+            to="/admin/add-faq"
+            onClick={handleMenuClick}
+            className={({ isActive }) =>
+              isActive
+                ? "menu-btn-sidebar1-clinic active"
+                : "menu-btn-sidebar1-clinic"
+            }
+          >
+            <FaPlusCircle /> Add FAQ
+          </NavLink>
+          {/* Download submenu */}
           <NavLink
             to="/download-report"
             onClick={handleMenuClick}
@@ -663,12 +686,12 @@ const handleMenuClick = () => {
                 ? "menu-btn-sidebar1-clinic active"
                 : "menu-btn-sidebar1-clinic"
             }>
-          
-            <FaFileDownload />Download Report</NavLink>
-            
-          
 
-             {/* New Query  submenu */}
+            <FaFileDownload />Download Report</NavLink>
+
+
+
+          {/* New Query  submenu */}
           <NavLink
             to="/new-query"
             onClick={handleMenuClick}
@@ -677,10 +700,10 @@ const handleMenuClick = () => {
                 ? "menu-btn-sidebar1-clinic active"
                 : "menu-btn-sidebar1-clinic"
             }>
-          
+
             <FaQuestionCircle /> New Query</NavLink>
-           
-          
+
+
 
         </nav>
       </div>

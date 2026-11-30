@@ -79,14 +79,14 @@ export default function AddDoctor() {
       // ===========================
       // API Call
       // ===========================
-     const response = await fetch(`${BASE_URL}/api/doctor`, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  },
-  body: JSON.stringify(requestBody),
-});
+      const response = await fetch(`${BASE_URL}/api/doctor`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(requestBody),
+      });
 
       console.log("Response Status:", response.status);
 
@@ -105,14 +105,14 @@ export default function AddDoctor() {
           address: "",
         });
       } else {
-         toast.error(data.message || "Unable to add doctor.");
+        toast.error(data.message || "Unable to add doctor.");
       }
     } catch (error) {
       console.error("========== ADD DOCTOR ERROR ==========");
       console.error("Error:", error);
       console.log("Form Data:", formData);
       console.log("=====================================");
-       toast.info("Something went wrong. Please try again.");
+      toast.info("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -165,6 +165,21 @@ export default function AddDoctor() {
               value={formData.hospitalName}
               onChange={handleChange}
               placeholder="Enter hospital name"
+              className="input-doctor-form"
+              required
+            />
+          </div>
+
+          {/* Coupon Code */}
+          <div className="group-doctor-form">
+            <label className="label-doctor-form">Coupon Code</label>
+
+            <input
+              type="text"
+              name="couponCode"
+              value={formData.couponCode}
+              onChange={handleChange}
+              placeholder="Enter coupon code"
               className="input-doctor-form"
               required
             />

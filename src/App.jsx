@@ -79,13 +79,15 @@ import PrescriptionSettingForm from "./Components/PrescriptionSettingForm/Prescr
 import AddDoctor from "./Components/AddDoctor/AddDoctor";
 import AddDoctorList from "./Components/AddDoctorList/AddDoctorList";
 import DashboardClinic from "./Components/DashboardClinic/DashboardClinic";
+import AddCoupon from "./Components/AddCoupon/AddCoupon";
+import AddCouponList from "./Components/AddCouponList/AddCouponList";
 
 
 //====================================================
 // PUBLIC PAGES
 //====================================================
 
-import BookAppointment from"./pages/BookAppointment/BookAppointment";
+import BookAppointment from "./pages/BookAppointment/BookAppointment";
 import AboutUs from "./pages/AboutUs/AboutUs";
 import AppointmentAvailability from "./pages/Settings/AppointmentAvailability/AppointmentAvailability";
 import FrequentlyAskedQuestions from "./Components/FrequentlyAskedQuestions/FrequentlyAskedQuestions";
@@ -118,7 +120,7 @@ function WebsiteHome() {
 
   return (
     <>
-     
+
       <Hero />
 
       <Conditions />
@@ -132,7 +134,7 @@ function WebsiteHome() {
       <BlogSlider />
 
       <AppointmentForm />
-      <FrequentlyAskedQuestions/>
+      <FrequentlyAskedQuestions />
 
     </>
   );
@@ -171,8 +173,8 @@ function App() {
   return (
 
     <HashRouter>
-         {/* react toastify */}
-         <ToastContainer
+      {/* react toastify */}
+      <ToastContainer
         position="top-right"
         autoClose={2000}
         newestOnTop
@@ -190,35 +192,35 @@ function App() {
         <Route element={<WebsiteLayout />}>
 
 
-                  {/* HOME */}
+          {/* HOME */}
 
-      <Route path="/"  element={<WebsiteHome />}/>
+          <Route path="/" element={<WebsiteHome />} />
 
-                 {/* ABOUT US */}
+          {/* ABOUT US */}
 
-        <Route   path="/about-us"  element={<AboutUs />} />
+          <Route path="/about-us" element={<AboutUs />} />
 
           {/* BOOK APPOINTMENT */}
 
           {/* <Route path="/book-appointment"  element={<BookAppointment />} /> */}
-          <Route path="/book-appointment"  element={<AppointmentForm />} />
+          <Route path="/book-appointment" element={<AppointmentForm />} />
 
-                           {/* BlogBlock */}
-             <Route path="/blog"  element={<BlogBlock/>} />
-                  
-        <Route path="/blog/:id"  element={<BlogDetail/>} />
+          {/* BlogBlock */}
+          <Route path="/blog" element={<BlogBlock />} />
+
+          <Route path="/blog/:id" element={<BlogDetail />} />
 
 
 
-                       {/* Facility (therapy) */}
-             <Route path="/facility"  element={<Facility/>} />
+          {/* Facility (therapy) */}
+          <Route path="/facility" element={<Facility />} />
 
-               <Route path="/facility/:id"  element={<FacilityDetails/>} />
+          <Route path="/facility/:id" element={<FacilityDetails />} />
 
-                   {/* Clinic Photos */}
-              <Route path="/clinic-photos"  element={<ClinicPhotos/>} />
+          {/* Clinic Photos */}
+          <Route path="/clinic-photos" element={<ClinicPhotos />} />
 
-              <Route path="/clinic-photos/:id"  element={<ClinicPhotoDetails/>} />
+          <Route path="/clinic-photos/:id" element={<ClinicPhotoDetails />} />
         </Route>
 
 
@@ -226,7 +228,7 @@ function App() {
           LOGIN ROUTE
         =================================================*/}
 
-        <Route  path="/login" element={<BranchLogin />} />
+        <Route path="/login" element={<BranchLogin />} />
 
         {/*================================================
           CLINIC ROUTES
@@ -237,21 +239,21 @@ function App() {
 
           {/* CLINIC DASHBOARD */}
 
-          <Route   path="/dashboard-clinic"  element={<DashboardClinic />} />
+          <Route path="/dashboard-clinic" element={<DashboardClinic />} />
 
 
           {/* HOME PAGE (Appointment list)*/}
 
-          <Route path="/homepage"  element={<HomePage />}/>
+          <Route path="/homepage" element={<HomePage />} />
 
 
           {/* Appointment New List */}
 
-          <Route path="/appointment-new"  element={<AppointmentNew />}/>
+          <Route path="/appointment-new" element={<AppointmentNew />} />
 
           {/* ADD PATIENT */}
 
-          <Route  path="/addpatient" element={<AddPatientForm />}/>
+          <Route path="/addpatient" element={<AddPatientForm />} />
 
           {/* SERVICES */}
 
@@ -259,49 +261,54 @@ function App() {
 
           {/* SERVICE CATEGORY */}
 
-          <Route   path="/category" element={<ServiceCategory />} />
-         
-           
-         
+          <Route path="/category" element={<ServiceCategory />} />
+
+
+
 
 
           {/* SERVICE SUB CATEGORY */}
 
-          <Route  path="/sub-category"  element={<ServicesSubCategory />} />
+          <Route path="/sub-category" element={<ServicesSubCategory />} />
 
           {/* CLINIC SETTINGS */}
 
-          <Route path="/setting-clinics"  element={<PrescriptionSettingForm />} />
- 
+          <Route path="/setting-clinics" element={<PrescriptionSettingForm />} />
+
           {/* ADD DOCTOR */}
 
-          <Route  path="/add-doctor"  element={<AddDoctor />}/>
+          <Route path="/add-doctor" element={<AddDoctor />} />
 
           {/* DOCTOR LIST */}
 
           <Route path="/add-doctor-list" element={<AddDoctorList />} />
-           
-           {/* APPOINTMENT TIME SLOT  */}
 
-          <Route path="/time-slot" element={<AppointmentAvailability/>} />
-         
+          {/* Add Coupon */}
+          <Route path="/add-coupon" element={<AddCoupon />} />
+          {/* Add Coupon List */}
+          <Route path="/add-coupon-list" element={<AddCouponList />} />
+
+          {/* APPOINTMENT TIME SLOT  */}
+
+          <Route path="/time-slot" element={<AppointmentAvailability />} />
+
 
 
           {/* MENU SETTINGS */}
 
-          <Route  path="/menu-settings" element={<MenuSetting />}/>
+          <Route path="/menu-settings" element={<MenuSetting />} />
 
           {/* RECHARGE HISTORY */}
 
-          <Route  path="/recharge-history" element={<RechargeHistory />} />
+          <Route path="/recharge-history" element={<RechargeHistory />} />
 
           {/* RECHARGE */}
 
-          <Route  path="/recharge"  element={<Recharge />} />
+          <Route path="/recharge" element={<Recharge />} />
 
           {/* OPEN PATIENT LIST */}
 
-          <Route path="/openpatientlist"  element={<OpenPatientList />} />
+          <Route path="/openpatientlist" element={<OpenPatientList />} />
 
           {/* ATTENDANCE */}
 
@@ -326,19 +333,19 @@ function App() {
             element={<PrescriptionForm />}
           />
 
-    
-    {/* AddBlog */}
-        <Route  path="/admin/add-blog" element={<AddBlog />} />
-          {/* Add faq */}
-           
-          <Route  path="/admin/add-faq" element={<AddFrequentlyAskedQuestion/>} />  
 
-          
-                        {/* Clinic Profile */}
-            <Route  path="/clinic-profile"  element={<Profile />}/>
-           <Route  path="/change-password"  element={<ChangePassword />}/>
-          
-          
+          {/* AddBlog */}
+          <Route path="/admin/add-blog" element={<AddBlog />} />
+          {/* Add faq */}
+
+          <Route path="/admin/add-faq" element={<AddFrequentlyAskedQuestion />} />
+
+
+          {/* Clinic Profile */}
+          <Route path="/clinic-profile" element={<Profile />} />
+          <Route path="/change-password" element={<ChangePassword />} />
+
+
 
         </Route>
 
@@ -350,26 +357,26 @@ function App() {
         <Route element={<Layout />}>
 
 
-                      {/* ADD CLINIC */}
+          {/* ADD CLINIC */}
 
-          <Route  path="/add-clinic"   element={<AddClinic />}  />
+          <Route path="/add-clinic" element={<AddClinic />} />
 
-                      {/* RUNNING CLINICS */}
+          {/* RUNNING CLINICS */}
 
-          <Route   path="/running-clinic"  element={<PreviouslyAddedClinics />}/>
+          <Route path="/running-clinic" element={<PreviouslyAddedClinics />} />
 
-                    {/* ADMIN DASHBOARD */}
+          {/* ADMIN DASHBOARD */}
 
-          <Route  path="/dashboard-admin" element={<Dashboard />}/>
+          <Route path="/dashboard-admin" element={<Dashboard />} />
 
-                      {/* SUSPENDED CLINIC */}
+          {/* SUSPENDED CLINIC */}
 
-          <Route   path="/suspended-clinic"  element={<ClinicSuspended />}  />
-         
-                     {/* Admin profile  */}
-        
-            <Route   path="/admin-profile"  element={<AdminProfile />}  />
-                <Route   path="/admin-change-password"  element={<AdminChangePassword />}  />
+          <Route path="/suspended-clinic" element={<ClinicSuspended />} />
+
+          {/* Admin profile  */}
+
+          <Route path="/admin-profile" element={<AdminProfile />} />
+          <Route path="/admin-change-password" element={<AdminChangePassword />} />
         </Route>
 
 
@@ -380,14 +387,14 @@ function App() {
 
         {/* ADMIN SIDEBAR */}
 
-        <Route path="/sidebar-admin"  element={<Sidebar1 />} />
+        <Route path="/sidebar-admin" element={<Sidebar1 />} />
 
         {/* CLINIC SIDEBAR */}
 
-        <Route path="/sidebar-clinic"  element={<ClinicSidebar />}/>
-          
-        
-        
+        <Route path="/sidebar-clinic" element={<ClinicSidebar />} />
+
+
+
 
 
       </Routes>

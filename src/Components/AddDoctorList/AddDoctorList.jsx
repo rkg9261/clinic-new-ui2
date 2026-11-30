@@ -70,33 +70,33 @@ export default function AddDoctorList() {
   // DELETE api
   // ===========================
 
- const handleDelete = async (id) => {
-  if (!window.confirm("Delete this doctor?")) return;
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this doctor?")) return;
 
-  try {
-    const response = await fetch(
-      `${BASE_URL}/api/doctor/${id}`,
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+    try {
+      const response = await fetch(
+        `${BASE_URL}/api/doctor/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        fetchDoctors();
+      } else {
+        toast.error(data.message || "Delete failed");
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok && data.success) {
-      fetchDoctors();
-    } else {
-       toast.error(data.message || "Delete failed");
+    } catch (error) {
+      console.log(error);
+      toast.error("Something went wrong.");
     }
-  } catch (error) {
-    console.log(error);
-     toast.error("Something went wrong.");
-  }
-};
+  };
 
   // ===========================
   // EDIT
@@ -130,39 +130,39 @@ export default function AddDoctorList() {
   // UPDATE api
   // ===========================
 
-const handleSave = async (id) => {
-  try {
-    const response = await fetch(
-      `${BASE_URL}/api/doctor/${id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          doctorName: editDoctorData.doctor_name,
-          mobile: editDoctorData.mobile,
-          hospitalName: editDoctorData.hospital_name,
-          address: editDoctorData.address,
-        }),
+  const handleSave = async (id) => {
+    try {
+      const response = await fetch(
+        `${BASE_URL}/api/doctor/${id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            doctorName: editDoctorData.doctor_name,
+            mobile: editDoctorData.mobile,
+            hospitalName: editDoctorData.hospital_name,
+            address: editDoctorData.address,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        toast.success("Doctor Updated Successfully");
+        setEditDoctorId(null);
+        fetchDoctors();
+      } else {
+        toast.error(data.message || "Update failed");
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok && data.success) {
-       toast.success("Doctor Updated Successfully");
-      setEditDoctorId(null);
-      fetchDoctors();
-    } else {
-       toast.error(data.message || "Update failed");
+    } catch (error) {
+      console.log(error);
+      toast.info("Something went wrong.");
     }
-  } catch (error) {
-    console.log(error);
-     toast.info("Something went wrong.");
-  }
-};
+  };
   // ===========================
   // CANCEL
   // ===========================

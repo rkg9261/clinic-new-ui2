@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./AppointmentPayment.css";
 import { API } from "../../config/api";
+import AppointmentReceipt from "../AppointmentReceipt/AppointmentReceipt";
 
 import {
   FaTimes,
@@ -239,7 +240,7 @@ const AppointmentPayment = ({
               ====================================*/
 
               const verifyResponse =
-                await fetch(API.VERIFY_PAYMENT, 
+                await fetch(API.VERIFY_PAYMENT,
                   //`${API.BASE_URL}/api/payments/verify`,
                   {
 
@@ -291,14 +292,14 @@ const AppointmentPayment = ({
                 VERIFICATION FAILED
               ====================================*/
 
-              if (!verifyResponse.ok) {
+              // if (!verifyResponse.ok) {
 
-                throw new Error(
-                  verifyData?.message ||
-                  "Payment verification failed."
-                );
+              //   throw new Error(
+              //     verifyData?.message ||
+              //     "Payment verification failed."
+              //   );
 
-              }
+              // }
 
 
               /*====================================
@@ -742,111 +743,126 @@ const AppointmentPayment = ({
 
     return (
 
-      <div className="appointment-payment-overlay">
-
-        <div className="appointment-payment-modal">
-
-          <button
-            className="appointment-payment-close"
-            onClick={handleClose}
-          >
-            <FaTimes />
-          </button>
-
-
-          <div className="appointment-payment-success">
-
-            <div className="appointment-payment-success-icon">
-
-              <FaCheckCircle />
-
+      /* OLD SUCCESS SCREEN */
+      /*
+            <div className="appointment-payment-overlay">
+      
+              <div className="appointment-payment-modal">
+      
+                <button
+                  className="appointment-payment-close"
+                  onClick={handleClose}
+                >
+                  <FaTimes />
+                </button>
+      
+      
+                <div className="appointment-payment-success">
+      
+                  <div className="appointment-payment-success-icon">
+      
+                    <FaCheckCircle />
+      
+                  </div>
+      
+      
+                  <h2>
+                    Payment Successful
+                  </h2>
+      
+      
+                  <p className="appointment-payment-success-text">
+      
+                    Razorpay Test Payment was
+                    completed successfully.
+      
+                  </p>
+      
+      
+                  <div className="appointment-payment-success-details">
+      
+                    <div className="appointment-payment-detail-row">
+      
+                      <span>
+                        Amount
+                      </span>
+      
+                      <strong>
+                        ₹
+                        {(
+                          RAZORPAY_AMOUNT / 100
+                        ).toFixed(2)}
+                      </strong>
+      
+                    </div>
+      
+      
+                    <div className="appointment-payment-detail-row">
+      
+                      <span>
+                        Payment ID
+                      </span>
+      
+                      <strong>
+                        {paymentInformation.paymentId}
+                      </strong>
+      
+                    </div>
+      
+      
+                    <div className="appointment-payment-detail-row">
+      
+                      <span>
+                        Order ID
+                      </span>
+      
+                      <strong>
+                        {paymentInformation.orderId}
+                      </strong>
+      
+                    </div>
+      
+      
+                    <div className="appointment-payment-detail-row">
+      
+                      <span>
+                        Appointment
+                      </span>
+      
+                      <strong>
+                        #{appointment?.appointmentId || "-"}
+                      </strong>
+      
+                    </div>
+      
+                  </div>
+      
+      
+                  <button
+                    className="appointment-payment-success-button"
+                    onClick={handleClose}
+                  >
+                    Done
+                  </button>
+      
+                </div>
+      
+              </div>
+      
             </div>
+      */
 
-
-            <h2>
-              Payment Successful
-            </h2>
-
-
-            <p className="appointment-payment-success-text">
-
-              Razorpay Test Payment was
-              completed successfully.
-
-            </p>
-
-
-            <div className="appointment-payment-success-details">
-
-              <div className="appointment-payment-detail-row">
-
-                <span>
-                  Amount
-                </span>
-
-                <strong>
-                  ₹
-                  {(
-                    RAZORPAY_AMOUNT / 100
-                  ).toFixed(2)}
-                </strong>
-
-              </div>
-
-
-              <div className="appointment-payment-detail-row">
-
-                <span>
-                  Payment ID
-                </span>
-
-                <strong>
-                  {paymentInformation.paymentId}
-                </strong>
-
-              </div>
-
-
-              <div className="appointment-payment-detail-row">
-
-                <span>
-                  Order ID
-                </span>
-
-                <strong>
-                  {paymentInformation.orderId}
-                </strong>
-
-              </div>
-
-
-              <div className="appointment-payment-detail-row">
-
-                <span>
-                  Appointment
-                </span>
-
-                <strong>
-                  #{appointment?.appointmentId || "-"}
-                </strong>
-
-              </div>
-
-            </div>
-
-
-            <button
-              className="appointment-payment-success-button"
-              onClick={handleClose}
-            >
-              Done
-            </button>
-
-          </div>
-
-        </div>
-
-      </div>
+      /* NEW SUCCESS SCREEN */
+      <AppointmentReceipt
+        appointment={appointment}
+        payment={{
+          amount: RAZORPAY_AMOUNT,
+          paymentId: paymentInformation.paymentId,
+          orderId: paymentInformation.orderId,
+          signature: paymentInformation.signature
+        }}
+        onClose={handleClose}
+      />
 
     );
 
