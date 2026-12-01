@@ -323,18 +323,20 @@ const AppointmentForm = () => {
   ====================================*/
 
   const [formData, setFormData] = useState({
-
-    name: "testing",
-
-    age: "36",
-
+    //======================================================testing data==========================
+    // name: "testing",
+    // age: "36",
+    // gender: "Male",
+    // whatsapp_number: "7452000777",
+    // appointment_date: "2026-11-24",
+    // appointment_time: "5:00 PM"
+    //======================================================actual data==========================
+    name: "",
+    age: "",
     gender: "Male",
-
-    whatsapp_number: "7452000777",
-
-    appointment_date: "2026-11-24",
-
-    appointment_time: "5:00 PM"
+    whatsapp_number: "",
+    appointment_date: "",
+    appointment_time: ""
 
   });
 

@@ -4,6 +4,9 @@ import Cookies from "js-cookie";
 import { BASE_URL } from "../../config/api";
 import { toast } from "react-toastify";
 export default function AddCoupon() {
+    const today = new Date().toLocaleDateString('en-CA');
+
+
     const [formData, setFormData] = useState({
         couponCode: "",
         description: "",
@@ -11,7 +14,7 @@ export default function AddCoupon() {
         discountValue: "",
         maxDiscount: "",
         minimumAmount: "",
-        startDate: "",
+        startDate: today,
         expiryDate: "",
         totalUsageLimit: "",
         perUserLimit: "",
@@ -42,7 +45,7 @@ export default function AddCoupon() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
+        console.log("form data:", formData);
         // Validation
         if (
             !formData.couponCode.trim() ||
@@ -197,8 +200,8 @@ export default function AddCoupon() {
                             required
                         >
                             <option value="">Select Discount Type</option>
-                            <option value="percentage">Percentage</option>
-                            <option value="fixed">Fixed Amount</option>
+                            <option value="Percentage">Percentage</option>
+                            <option value="Fixed">Fixed Amount</option>
                         </select>
                     </div>
                     {/* Discount Value */}
