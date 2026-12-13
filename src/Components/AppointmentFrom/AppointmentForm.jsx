@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import "./AppointmentForm.css";
+import React, { useState } from 'react';
+import './AppointmentForm.css';
 import {
   FaUser,
   FaBirthdayCake,
@@ -9,17 +9,15 @@ import {
   FaVenusMars,
   FaCheckCircle,
   FaExclamationCircle,
-} from "react-icons/fa";
+} from 'react-icons/fa';
 
-import { API, BASE_URL, GLOBAL_BRANCH_ID } from "../../config/api";
+import { API, BASE_URL, GLOBAL_BRANCH_ID } from '../../config/api';
 
-import AppointmentPayment
-  from "../AppointmentPayment/AppointmentPayment";
-
-const consultaionAmount = 300;
+import AppointmentPayment from '../AppointmentPayment/AppointmentPayment';
+//appointment fee
+const APPOINTMENT_FEE = 300;
 
 const AppointmentForm = () => {
-
   const [dates1, setDates] = useState([]);
   //scroll to top on page load
   React.useEffect(() => {
@@ -36,56 +34,47 @@ const AppointmentForm = () => {
   //time slots declare
   const [availableTimeSlots2, setAvailableTimeSlots2] = useState([]);
   const loadAvailableTimeSlots2 = async (selectedDate) => {
-
     if (!selectedDate) {
       setAvailableTimeSlots2([]);
       return;
     }
 
     try {
-
       //const token = localStorage.getItem("token");
       const branchId = GLOBAL_BRANCH_ID;
       //console.log(`${BASE_URL}/api/appointment-availability/slots/${branchId}/${selectedDate}`);
       const response = await fetch(
         `${BASE_URL}/api/appointment-availability/slots/${branchId}/${selectedDate}`,
         {
-          method: "GET",
+          method: 'GET',
           headers: {
             //Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          }
+            'Content-Type': 'application/json',
+          },
         }
       );
 
       const result = await response.json();
-      console.log("Time Slots Result:", result);
+      console.log('Time Slots Result:', result);
       if (!response.ok || !result.success) {
-        throw new Error(
-          result.message ||
-          "Failed to load time slots."
-        );
+        throw new Error(result.message || 'Failed to load time slots.');
       }
 
       const formattedSlots = (result.slots || [])
-        .filter(slot => slot.available)
-        .map(slot => ({
+        .filter((slot) => slot.available)
+        .map((slot) => ({
           value: slot.value,
           label: slot.label,
-          from: slot.time_from,// + " " + (slot.session == "MORNING" ? "AM" : "PM"),
-          to: slot.time_to,// + " " + (slot.session == "MORNING" ? "AM" : "PM")
+          from: slot.time_from, // + " " + (slot.session == "MORNING" ? "AM" : "PM"),
+          to: slot.time_to, // + " " + (slot.session == "MORNING" ? "AM" : "PM")
         }));
-      console.log("Formatted Time Slots111:", formattedSlots);
-      console.log("Available Time Slots222:", formattedSlots);
+      console.log('Formatted Time Slots111:', formattedSlots);
+      console.log('Available Time Slots222:', formattedSlots);
 
       setAvailableTimeSlots2(formattedSlots);
-      console.log("availableTimeSlots2:", availableTimeSlots2);
+      console.log('availableTimeSlots2:', availableTimeSlots2);
     } catch (error) {
-
-      console.error(
-        "Error loading time slots:",
-        error
-      );
+      console.error('Error loading time slots:', error);
 
       setAvailableTimeSlots2([]);
     }
@@ -93,43 +82,35 @@ const AppointmentForm = () => {
   const [loadingDates, setLoadingDates] = useState(false);
 
   const loadAvailableDates = async () => {
-
     try {
-
       setLoadingDates(true);
 
-      const token = localStorage.getItem("token");
-      console.log("url", `${BASE_URL}/api/appointment-availability/next-7-days/${GLOBAL_BRANCH_ID}`);
+      const token = localStorage.getItem('token');
+      console.log(
+        'url',
+        `${BASE_URL}/api/appointment-availability/next-7-days/${GLOBAL_BRANCH_ID}`
+      );
       const response = await fetch(
         `${BASE_URL}/api/appointment-availability/next-7-days/${GLOBAL_BRANCH_ID}`,
         {
-          method: "GET",
+          method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          }
+            'Content-Type': 'application/json',
+          },
         }
       );
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-
-        throw new Error(
-          result.message ||
-          "Failed to load availability."
-        );
+        throw new Error(result.message || 'Failed to load availability.');
       }
-      console.log("Result:", result);
-      const formattedDates = (result.data || []).map(day => ({
+      console.log('Result:', result);
+      const formattedDates = (result.data || []).map((day) => ({
+        value: day.date.split('T')[0],
 
-        value: day.date.split("T")[0],
-
-        label: day.date
-          .split("T")[0]
-          .split("-")
-          .reverse()
-          .join("-"),
+        label: day.date.split('T')[0].split('-').reverse().join('-'),
 
         dayName: day.day_name,
 
@@ -137,45 +118,29 @@ const AppointmentForm = () => {
 
         reason: day.reason,
 
-        isWorking:
-          day.status === "WORKING",
+        isWorking: day.status === 'WORKING',
 
-        morningEnabled:
-          Number(day.morning_enabled) === 1,
+        morningEnabled: Number(day.morning_enabled) === 1,
 
-        morningStartTime:
-          day.morning_start_time,
+        morningStartTime: day.morning_start_time,
 
-        morningEndTime:
-          day.morning_end_time,
+        morningEndTime: day.morning_end_time,
 
-        eveningEnabled:
-          Number(day.evening_enabled) === 1,
+        eveningEnabled: Number(day.evening_enabled) === 1,
 
-        eveningStartTime:
-          day.evening_start_time,
+        eveningStartTime: day.evening_start_time,
 
-        eveningEndTime:
-          day.evening_end_time
-
+        eveningEndTime: day.evening_end_time,
       }));
-      console.log("Formatted Dates:", formattedDates);
+      console.log('Formatted Dates:', formattedDates);
       setDates(formattedDates);
       //console.log("Available Dates1 Loaded:", dates1);
-
     } catch (error) {
-
-      console.error(
-        "Failed to load appointment dates:",
-        error
-      );
+      console.error('Failed to load appointment dates:', error);
 
       setDates([]);
-
     } finally {
-
       setLoadingDates(false);
-
     }
   };
 
@@ -183,55 +148,53 @@ const AppointmentForm = () => {
     TIME SLOTS
   ====================================*/
   const TIME_SLOTS = [
-
     {
-      label: "10:30 AM",
-      from: "10:30 AM",
-      to: "11:00 AM",
+      label: '10:30 AM',
+      from: '10:30 AM',
+      to: '11:00 AM',
     },
 
     {
-      label: "11:00 AM",
-      from: "11:00 AM",
-      to: "11:30 AM",
+      label: '11:00 AM',
+      from: '11:00 AM',
+      to: '11:30 AM',
     },
 
     {
-      label: "11:30 AM",
-      from: "11:30 AM",
-      to: "12:00 PM",
+      label: '11:30 AM',
+      from: '11:30 AM',
+      to: '12:00 PM',
     },
 
     {
-      label: "12:00 PM",
-      from: "12:00 PM",
-      to: "12:30 PM",
+      label: '12:00 PM',
+      from: '12:00 PM',
+      to: '12:30 PM',
     },
 
     {
-      label: "12:30 PM",
-      from: "12:30 PM",
-      to: "01:00 PM",
+      label: '12:30 PM',
+      from: '12:30 PM',
+      to: '01:00 PM',
     },
 
     {
-      label: "05:15 PM",
-      from: "05:15 PM",
-      to: "05:45 PM",
+      label: '05:15 PM',
+      from: '05:15 PM',
+      to: '05:45 PM',
     },
 
     {
-      label: "06:00 PM",
-      from: "06:00 PM",
-      to: "06:30 PM",
+      label: '06:00 PM',
+      from: '06:00 PM',
+      to: '06:30 PM',
     },
 
     {
-      label: "06:30 PM",
-      from: "06:30 PM",
-      to: "07:00 PM",
+      label: '06:30 PM',
+      from: '06:30 PM',
+      to: '07:00 PM',
     },
-
   ];
 
   /*
@@ -252,7 +215,6 @@ const AppointmentForm = () => {
   //     //   datename = "Tomorrow";
   //     // else
   //     //   datename = date.toISOString().split("T")[0];
-
 
   //     dates.push({
   //       value: date.toISOString().split("T")[0],
@@ -331,15 +293,13 @@ const AppointmentForm = () => {
     // appointment_date: "2026-11-24",
     // appointment_time: "5:00 PM"
     //======================================================actual data==========================
-    name: "",
-    age: "",
-    gender: "Male",
-    whatsapp_number: "",
-    appointment_date: "",
-    appointment_time: ""
-
+    name: '',
+    age: '',
+    gender: 'Male',
+    whatsapp_number: '',
+    appointment_date: '',
+    appointment_time: '',
   });
-
 
   /*====================================
     ERRORS
@@ -347,13 +307,11 @@ const AppointmentForm = () => {
 
   const [errors, setErrors] = useState({});
 
-
   /*====================================
     SUCCESS / ERROR MESSAGE
   ====================================*/
 
-  const [success, setSuccess] = useState("");
-
+  const [success, setSuccess] = useState('');
 
   /*====================================
     LOADING
@@ -361,22 +319,17 @@ const AppointmentForm = () => {
 
   const [loading, setLoading] = useState(false);
 
-
   /*====================================
     PAYMENT UI STATE
   ====================================*/
 
-  const [showPayment, setShowPayment] =
-    useState(false);
-
+  const [showPayment, setShowPayment] = useState(false);
 
   /*====================================
     APPOINTMENT FOR PAYMENT
   ====================================*/
 
-  const [appointmentForPayment, setAppointmentForPayment] =
-    useState(null);
-
+  const [appointmentForPayment, setAppointmentForPayment] = useState(null);
 
   /*====================================
     APPOINTMENT PAYMENT AMOUNT
@@ -384,78 +337,47 @@ const AppointmentForm = () => {
     Default = ₹700
   ====================================*/
 
-  const [appointmentAmount, setAppointmentAmount] =
-    useState(consultaionAmount);
-
+  const [appointmentFee, setAppointmentFee] = useState(APPOINTMENT_FEE);
 
   /*====================================
     HANDLE INPUT CHANGE
   ====================================*/
 
   const handleChange = (e) => {
-
-    const {
-      name,
-      value
-    } = e.target;
-
+    const { name, value } = e.target;
 
     /*====================================
       MOBILE NUMBER
     ====================================*/
 
-    if (
-      name === "whatsapp_number"
-    ) {
+    if (name === 'whatsapp_number') {
+      const numericValue = value.replace(/\D/g, '');
 
-      const numericValue =
-        value.replace(/\D/g, "");
+      setFormData((previousData) => ({
+        ...previousData,
 
-
-      setFormData(
-        (previousData) => ({
-
-          ...previousData,
-
-          whatsapp_number:
-            numericValue.substring(
-              0,
-              10
-            )
-
-        })
-      );
-
+        whatsapp_number: numericValue.substring(0, 10),
+      }));
     }
-
 
     /*====================================
       OTHER INPUTS
     ====================================*/
-
     else {
+      setFormData((previousData) => ({
+        ...previousData,
 
-      setFormData(
-        (previousData) => ({
+        [name]: value,
 
-          ...previousData,
-
-          [name]: value,
-
-          ...(name === "appointment_date"
-            ? { appointment_time: "" }
-            : {})
-
-        })
-      );
-
+        ...(name === 'appointment_date' ? { appointment_time: '' } : {}),
+      }));
 
       /*====================================
         DATE CHANGE
 
         RESET INVALID TIME
       ====================================*/
-      if (name === "appointment_date") {
+      if (name === 'appointment_date') {
         loadAvailableTimeSlots2(value);
       }
 
@@ -463,14 +385,12 @@ const AppointmentForm = () => {
 
       //   const availableSlots = getAvailableTimeSlots(value);
 
-
       //   const selectedTimeStillAvailable =
       //     availableSlots.some(
       //       (slot) =>
       //         slot.label ===
       //         formData.appointment_time
       //     );
-
 
       //   if (!selectedTimeStillAvailable) {
 
@@ -489,43 +409,30 @@ const AppointmentForm = () => {
       //   }
 
       // }
-
     }
-
 
     /*====================================
       REMOVE FIELD ERROR
     ====================================*/
 
-    setErrors(
-      (previousErrors) => ({
+    setErrors((previousErrors) => ({
+      ...previousErrors,
 
-        ...previousErrors,
-
-        [name]: ""
-
-      })
-    );
-
+      [name]: '',
+    }));
 
     /*====================================
       REMOVE OLD MESSAGE
     ====================================*/
 
-    setSuccess("");
-
+    setSuccess('');
   };
-
 
   /*====================================
     TODAY DATE
   ====================================*/
 
-  const today =
-    new Date()
-      .toISOString()
-      .split("T")[0];
-
+  const today = new Date().toISOString().split('T')[0];
 
   /*====================================
     MAX APPOINTMENT DATE
@@ -534,82 +441,36 @@ const AppointmentForm = () => {
   ====================================*/
 
   const getMaxAppointmentDate = () => {
+    const currentDate = new Date();
 
-    const currentDate =
-      new Date();
+    const maxDate = new Date(currentDate);
 
+    maxDate.setDate(currentDate.getDate() + 4);
 
-    const maxDate =
-      new Date(currentDate);
-
-
-    maxDate.setDate(
-      currentDate.getDate() + 4
-    );
-
-
-    return maxDate
-      .toISOString()
-      .split("T")[0];
-
+    return maxDate.toISOString().split('T')[0];
   };
 
-
-  const maxAppointmentDate =
-    getMaxAppointmentDate();
-
+  const maxAppointmentDate = getMaxAppointmentDate();
 
   /*====================================
     CONVERT TIME TO MINUTES
   ====================================*/
 
-  const convertTimeToMinutes = (
-    timeString
-  ) => {
+  const convertTimeToMinutes = (timeString) => {
+    const [time, modifier] = timeString.split(' ');
 
-    const [
-      time,
-      modifier
-    ] =
-      timeString.split(" ");
+    let [hours, minutes] = time.split(':').map(Number);
 
-
-    let [
-      hours,
-      minutes
-    ] =
-      time
-        .split(":")
-        .map(Number);
-
-
-    if (
-      modifier === "PM" &&
-      hours !== 12
-    ) {
-
+    if (modifier === 'PM' && hours !== 12) {
       hours += 12;
-
     }
 
-
-    if (
-      modifier === "AM" &&
-      hours === 12
-    ) {
-
+    if (modifier === 'AM' && hours === 12) {
       hours = 0;
-
     }
 
-
-    return (
-      hours * 60 +
-      minutes
-    );
-
+    return hours * 60 + minutes;
   };
-
 
   /*====================================
     GET AVAILABLE TIME SLOTS
@@ -621,290 +482,166 @@ const AppointmentForm = () => {
     ALL SLOTS
   ====================================*/
 
-  const getAvailableTimeSlots = (
-    selectedDate
-  ) => {
-
+  const getAvailableTimeSlots = (selectedDate) => {
     /*----------------------------------
       NO DATE SELECTED
     ----------------------------------*/
 
-    if (
-      !selectedDate
-    ) {
-
+    if (!selectedDate) {
       return TIME_SLOTS;
-
     }
-
 
     /*----------------------------------
       FUTURE DATE
     ----------------------------------*/
 
-    if (
-      selectedDate !== today
-    ) {
-
+    if (selectedDate !== today) {
       return TIME_SLOTS;
-
     }
-
 
     /*----------------------------------
       TODAY
     ----------------------------------*/
 
-    const currentDate =
-      new Date();
+    const currentDate = new Date();
 
+    const currentHours = currentDate.getHours();
 
-    const currentHours =
-      currentDate.getHours();
+    const currentMinutes = currentDate.getMinutes();
 
+    const currentTimeInMinutes = currentHours * 60 + currentMinutes;
 
-    const currentMinutes =
-      currentDate.getMinutes();
-
-
-    const currentTimeInMinutes =
-      currentHours * 60 +
-      currentMinutes;
-
-
-    const minimumBookingTime =
-      currentTimeInMinutes + 40;
-
+    const minimumBookingTime = currentTimeInMinutes + 40;
 
     /*----------------------------------
       FILTER SLOTS
     ----------------------------------*/
 
-    return TIME_SLOTS.filter(
-      (slot) => {
+    return TIME_SLOTS.filter((slot) => {
+      const slotTimeInMinutes = convertTimeToMinutes(slot.from);
 
-        const slotTimeInMinutes =
-          convertTimeToMinutes(
-            slot.from
-          );
-
-
-        return (
-          slotTimeInMinutes >=
-          minimumBookingTime
-        );
-
-      }
-    );
-
+      return slotTimeInMinutes >= minimumBookingTime;
+    });
   };
-
 
   /*====================================
     AVAILABLE TIME SLOTS
   ====================================*/
 
-  const availableTimeSlots =
-    getAvailableTimeSlots(
-      formData.appointment_date
-    );
-
+  const availableTimeSlots = getAvailableTimeSlots(formData.appointment_date);
 
   /*====================================
     GET SELECTED TIME SLOT
   ====================================*/
 
   const getSelectedSlot = () => {
-
-    return availableTimeSlots2.find(
-      (slot) =>
-        slot.label ===
-        formData.appointment_time
-    );
-
+    return availableTimeSlots2.find((slot) => slot.label === formData.appointment_time);
   };
-
 
   /*====================================
     VALIDATION
   ====================================*/
 
   const validateForm = () => {
-
     const newErrors = {};
-
 
     /*----------------------------------
       NAME
     ----------------------------------*/
 
-    if (
-      !formData.name.trim()
-    ) {
-
-      newErrors.name =
-        "Full name is required.";
-
+    if (!formData.name.trim()) {
+      newErrors.name = 'Full name is required.';
     }
-
 
     /*----------------------------------
       AGE
     ----------------------------------*/
 
-    if (
-      !formData.age
-    ) {
-
-      newErrors.age =
-        "Age is required.";
-
+    if (!formData.age) {
+      newErrors.age = 'Age is required.';
+    } else if (Number(formData.age) < 1 || Number(formData.age) > 120) {
+      newErrors.age = 'Please enter a valid age.';
     }
-
-    else if (
-      Number(formData.age) < 1 ||
-      Number(formData.age) > 120
-    ) {
-
-      newErrors.age =
-        "Please enter a valid age.";
-
-    }
-
 
     /*----------------------------------
       GENDER
     ----------------------------------*/
 
-    if (
-      !formData.gender
-    ) {
-
-      newErrors.gender =
-        "Please select gender.";
-
+    if (!formData.gender) {
+      newErrors.gender = 'Please select gender.';
     }
-
 
     /*----------------------------------
       WHATSAPP NUMBER
     ----------------------------------*/
 
-    if (
-      !formData.whatsapp_number
-    ) {
-
-      newErrors.whatsapp_number =
-        "WhatsApp number is required.";
-
+    if (!formData.whatsapp_number) {
+      newErrors.whatsapp_number = 'WhatsApp number is required.';
+    } else if (!/^[6-9]\d{9}$/.test(formData.whatsapp_number)) {
+      newErrors.whatsapp_number = 'Please enter a valid 10-digit mobile number.';
     }
-
-    else if (
-      !/^[6-9]\d{9}$/.test(
-        formData.whatsapp_number
-      )
-    ) {
-
-      newErrors.whatsapp_number =
-        "Please enter a valid 10-digit mobile number.";
-
-    }
-
 
     /*----------------------------------
       APPOINTMENT DATE
     ----------------------------------*/
 
-    if (
-      !formData.appointment_date
-    ) {
-
-      newErrors.appointment_date =
-        "Please select appointment date.";
-
+    if (!formData.appointment_date) {
+      newErrors.appointment_date = 'Please select appointment date.';
     }
-
 
     /*----------------------------------
       APPOINTMENT TIME
     ----------------------------------*/
 
-    if (
-      !formData.appointment_time
-    ) {
-
-      newErrors.appointment_time =
-        "Please select available time.";
-
+    if (!formData.appointment_time) {
+      newErrors.appointment_time = 'Please select available time.';
     }
-
 
     /*----------------------------------
       TIME SLOT STILL AVAILABLE
     ----------------------------------*/
-    console.log("formData.appointment_time:", formData.appointment_time);
-    console.log("availableTimeSlots21:", availableTimeSlots2);
-    console.log("formData.appointment_time:", formData.appointment_time);
+    console.log('formData.appointment_time:', formData.appointment_time);
+    console.log('availableTimeSlots21:', availableTimeSlots2);
+    console.log('formData.appointment_time:', formData.appointment_time);
 
     if (
       formData.appointment_time &&
-      !availableTimeSlots2.some(
-        (slot) => slot.label === formData.appointment_time
-      )
+      !availableTimeSlots2.some((slot) => slot.label === formData.appointment_time)
     ) {
-
-      newErrors.appointment_time =
-        "Please select an available time slot.";
-
+      newErrors.appointment_time = 'Please select an available time slot.';
     }
-
 
     /*====================================
       SET ERRORS
     ====================================*/
 
-    setErrors(
-      newErrors
-    );
+    setErrors(newErrors);
 
-
-    return (
-      Object.keys(newErrors).length === 0
-    );
-
+    return Object.keys(newErrors).length === 0;
   };
-
 
   /*====================================
     SUBMIT FORM
   ====================================*/
 
   const handleSubmit = async (e) => {
-
     e.preventDefault();
-
 
     /*====================================
       CLEAR OLD MESSAGE
     ====================================*/
 
-    setSuccess("");
-
+    setSuccess('');
 
     /*====================================
       VALIDATE
     ====================================*/
 
-    const isValid =
-      validateForm();
-
+    const isValid = validateForm();
 
     if (!isValid) {
-
       return;
-
     }
-
 
     /*====================================
       GET SELECTED SLOT
@@ -912,14 +649,10 @@ const AppointmentForm = () => {
 
     const selectedSlot = getSelectedSlot();
 
-
     if (!selectedSlot) {
-      setSuccess(
-        "❌ Please select a valid appointment time."
-      );
+      setSuccess('❌ Please select a valid appointment time.');
       return;
     }
-
 
     /*====================================
       START LOADING
@@ -927,126 +660,78 @@ const AppointmentForm = () => {
 
     setLoading(true);
 
-
     try {
-
       /*====================================
         APPOINTMENT DATA
       ====================================*/
 
       const appointmentData = {
+        name: formData.name.trim(),
 
-        name:
-          formData.name.trim(),
+        age: Number(formData.age),
 
-        age:
-          Number(formData.age),
+        gender: formData.gender,
 
-        gender:
-          formData.gender,
+        whatsapp_number: `+91${formData.whatsapp_number}`,
 
-        whatsapp_number:
-          `+91${formData.whatsapp_number}`,
-
-        appointment_date:
-          formData.appointment_date,
+        appointment_date: formData.appointment_date,
 
         appointment_time:
-          selectedSlot.from.split(":")[0] >= 12
-            ? (selectedSlot.from.split(":")[0] - 12) + ":" + (selectedSlot.from.split(":")[1]) + " PM"
-            : selectedSlot.from.split(":")[0] + ":" + (selectedSlot.from.split(":")[1]) + " AM",
+          selectedSlot.from.split(':')[0] >= 12
+            ? selectedSlot.from.split(':')[0] - 12 + ':' + selectedSlot.from.split(':')[1] + ' PM'
+            : selectedSlot.from.split(':')[0] + ':' + selectedSlot.from.split(':')[1] + ' AM',
 
         appointment_time_to:
-          selectedSlot.to.split(":")[0] >= 12
-            ? (selectedSlot.to.split(":")[0] - 12) + ":" + (selectedSlot.to.split(":")[1]) + " PM"
-            : selectedSlot.to.split(":")[0] + ":" + (selectedSlot.to.split(":")[1]) + " AM",
+          selectedSlot.to.split(':')[0] >= 12
+            ? selectedSlot.to.split(':')[0] - 12 + ':' + selectedSlot.to.split(':')[1] + ' PM'
+            : selectedSlot.to.split(':')[0] + ':' + selectedSlot.to.split(':')[1] + ' AM',
 
-        branch_id: GLOBAL_BRANCH_ID
-
+        branch_id: GLOBAL_BRANCH_ID,
+        appointment_fee: appointmentFee,
       };
-
 
       /*====================================
         CONSOLE REQUEST
       ====================================*/
 
-      console.log(
-        "===================================="
-      );
+      console.log('====================================');
 
-      console.log(
-        "APPOINTMENT API REQUEST"
-      );
+      console.log('APPOINTMENT API REQUEST');
 
-      console.log(
-        "===================================="
-      );
+      console.log('====================================');
 
-      console.log(
-        "API URL:",
-        API.APPOINTMENT
-      );
+      console.log('API URL:', API.APPOINTMENT);
 
-      console.log(
-        "SELECTED SLOT:",
-        selectedSlot.label
-      );
+      console.log('SELECTED SLOT:', selectedSlot.label);
 
-      console.log(
-        "APPOINTMENT FROM:",
-        selectedSlot.from
-      );
+      console.log('APPOINTMENT FROM:', selectedSlot.from);
 
-      console.log("APPOINTMENT From [0]:", selectedSlot.from.split(":")[0]);
-      console.log("APPOINTMENT From [1]:", selectedSlot.from.split(":")[1]);
-      console.log("APPOINTMENT TO [0]:", selectedSlot.to.split(":")[0]);
-      console.log("APPOINTMENT TO [1]:", selectedSlot.to.split(":")[1]);
+      console.log('APPOINTMENT From [0]:', selectedSlot.from.split(':')[0]);
+      console.log('APPOINTMENT From [1]:', selectedSlot.from.split(':')[1]);
+      console.log('APPOINTMENT TO [0]:', selectedSlot.to.split(':')[0]);
+      console.log('APPOINTMENT TO [1]:', selectedSlot.to.split(':')[1]);
 
-      console.log(
-        "APPOINTMENT TO:",
-        selectedSlot.to
-      );
+      console.log('APPOINTMENT TO:', selectedSlot.to);
 
-      console.log(
-        "REQUEST BODY:",
-        appointmentData
-      );
+      console.log('REQUEST BODY:', appointmentData);
 
-      console.log(
-        "===================================="
-      );
-
+      console.log('====================================');
 
       /*====================================
         CALL APPOINTMENT API
       ====================================*/
 
-      const response =
-        await fetch(
-          API.APPOINTMENT,
-          {
+      const response = await fetch(API.APPOINTMENT, {
+        method: 'POST',
 
-            method:
-              "POST",
+        headers: {
+          'Content-Type': 'application/json',
 
-            headers: {
+          Accept: 'application/json',
+        },
 
-              "Content-Type":
-                "application/json",
-
-              "Accept":
-                "application/json"
-
-            },
-
-            body:
-              JSON.stringify(
-                appointmentData
-              )
-
-          }
-        );
-
+        body: JSON.stringify(appointmentData),
+      });
 
       /*====================================
         READ RESPONSE
@@ -1054,180 +739,83 @@ const AppointmentForm = () => {
 
       const responseText = await response.text();
 
-
       //let responseData = null;
       let responseData = {};
 
-
       try {
-        responseData = responseText
-          ? JSON.parse(responseText)
-          : {};
+        responseData = responseText ? JSON.parse(responseText) : {};
       } catch (error) {
-        console.error("Invalid API response:", responseText);
-        throw new Error("Server returned an invalid response.");
+        console.error('Invalid API response:', responseText);
+        throw new Error('Server returned an invalid response.');
       }
-      if (
-        responseText
-      ) {
-
+      if (responseText) {
         try {
+          responseData = JSON.parse(responseText);
+        } catch (jsonError) {
+          console.log('Response is not JSON:', jsonError);
 
-          responseData =
-            JSON.parse(
-              responseText
-            );
-
+          responseData = responseText;
         }
-
-        catch (jsonError) {
-
-          console.log(
-            "Response is not JSON:",
-            jsonError
-          );
-
-
-          responseData =
-            responseText;
-
-        }
-
       }
-
 
       /*====================================
         CONSOLE RESPONSE
       ====================================*/
 
-      console.log(
-        "===================================="
-      );
+      console.log('====================================');
 
-      console.log(
-        "APPOINTMENT API RESPONSE"
-      );
+      console.log('APPOINTMENT API RESPONSE');
 
-      console.log(
-        "===================================="
-      );
+      console.log('====================================');
 
-      console.log(
-        "STATUS:",
-        response.status
-      );
+      console.log('STATUS:', response.status);
 
-      console.log(
-        "RESPONSE:",
-        responseData
-      );
+      console.log('RESPONSE:', responseData);
 
-      console.log(
-        "===================================="
-      );
-
+      console.log('====================================');
 
       /*====================================
         API ERROR
       ====================================*/
 
-      if (
-        !response.ok
-      ) {
+      if (!response.ok) {
+        let errorMessage = 'Unable to book appointment. Please try again.';
 
-        let errorMessage =
-          "Unable to book appointment. Please try again.";
-
-
-        if (
-          responseData &&
-          typeof responseData === "object"
-        ) {
-
+        if (responseData && typeof responseData === 'object') {
           errorMessage =
-            responseData.error ||
-            responseData.message ||
-            responseData.title ||
-            errorMessage;
-
-        }
-
-
-        else if (
-          typeof responseData === "string"
-        ) {
-
+            responseData.error || responseData.message || responseData.title || errorMessage;
+        } else if (typeof responseData === 'string') {
           /*--------------------------------
             REMOVE HTML ERROR PAGE
           --------------------------------*/
 
-          if (
-            responseData.includes(
-              "<!DOCTYPE"
-            ) ||
-            responseData.includes(
-              "<html"
-            )
-          ) {
-
-            errorMessage =
-              `Server returned status ${response.status}.`;
-
+          if (responseData.includes('<!DOCTYPE') || responseData.includes('<html')) {
+            errorMessage = `Server returned status ${response.status}.`;
+          } else {
+            errorMessage = responseData;
           }
-
-          else {
-
-            errorMessage =
-              responseData;
-
-          }
-
         }
 
-
-        throw new Error(
-          errorMessage
-        );
-
+        throw new Error(errorMessage);
       }
-
 
       /*====================================
         SUCCESS RESPONSE
       ====================================*/
 
-      const successMessage =
-        responseData?.message ||
-        "Appointment created successfully.";
+      const successMessage = responseData?.message || 'Appointment created successfully.';
 
+      console.log('====================================');
 
-      console.log(
-        "===================================="
-      );
+      console.log('APPOINTMENT CREATED');
 
-      console.log(
-        "APPOINTMENT CREATED"
-      );
+      console.log('APPOINTMENT ID:', responseData?.appointmentId);
 
-      console.log(
-        "APPOINTMENT ID:",
-        responseData?.appointmentId
-      );
+      console.log('SUCCESS MESSAGE:', successMessage);
 
-      console.log(
-        "SUCCESS MESSAGE:",
-        successMessage
-      );
+      console.log('====================================');
 
-      console.log(
-        "===================================="
-      );
-
-
-      /*====================================
-        CREATE APPOINTMENT OBJECT
-        FOR PAYMENT UI
-      ====================================*/
+      //CREATE APPOINTMENT OBJECT FOR PAYMENT UI
       /*
       const createdAppointment = {
 
@@ -1270,9 +858,9 @@ const AppointmentForm = () => {
       const paymentAmount =
         Number(
           responseData?.amount ||
-          responseData?.appointmentAmount ||
+          responseData?.appointmentFee ||
           responseData?.paymentAmount ||
-          700
+          appointmentFee
         );
 
 
@@ -1289,7 +877,7 @@ const AppointmentForm = () => {
         //STORE PAYMENT AMOUNT
       //====================================
 
-      setAppointmentAmount(
+      setAppointmentFee(
         paymentAmount
       );
 
@@ -1306,96 +894,66 @@ const AppointmentForm = () => {
       //====================================
 
       const createdAppointment = {
+        appointmentId: responseData?.appointmentId || responseData?.id || '',
 
-        appointmentId:
-          responseData?.appointmentId ||
-          responseData?.id ||
-          "",
+        name: formData.name.trim(),
 
-        name:
-          formData.name.trim(),
+        age: Number(formData.age),
 
-        age:
-          Number(formData.age),
+        gender: formData.gender,
 
-        gender:
-          formData.gender,
+        whatsapp_number: `+91${formData.whatsapp_number}`,
 
-        whatsapp_number:
-          `+91${formData.whatsapp_number}`,
+        appointment_date: formData.appointment_date,
 
-        appointment_date:
-          formData.appointment_date,
+        appointment_time: selectedSlot.from,
 
-        appointment_time:
-          selectedSlot.from,
-
-        appointment_time_to:
-          selectedSlot.to
-
+        appointment_time_to: selectedSlot.to,
       };
 
-      console.log("Created Appointment:", createdAppointment);
+      console.log('Created Appointment:', createdAppointment);
 
       /*====================================
         CREATE RAZORPAY ORDER
       ====================================*/
 
-      const paymentOrderResponse =
-        await fetch(API.CREATE_ORDER,
-          //`${API.BASE_URL}/api/payments/create-order`,
-          {
-            method: "POST",
+      const paymentOrderResponse = await fetch(
+        API.CREATE_ORDER,
+        //`${API.BASE_URL}/api/payments/create-order`,
+        {
+          method: 'POST',
 
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
 
-            body: JSON.stringify({
-
-              appointmentId:
-                createdAppointment.appointmentId,
-
-              amount: consultaionAmount
-
-            })
-          }
-        );
-
+          body: JSON.stringify({
+            appointmentId: createdAppointment.appointmentId,
+            amount: appointmentFee,
+          }),
+        }
+      );
 
       //const paymentOrderData = await paymentOrderResponse.json();
-      console.log("Payment status:", paymentOrderResponse.status);
+      console.log('Payment status:', paymentOrderResponse.status);
 
       const paymentOrderText = await paymentOrderResponse.text();
 
-      console.log("Payment response:", paymentOrderText);
+      console.log('Payment response:', paymentOrderText);
 
       let paymentOrderData = {};
 
       try {
-        paymentOrderData = paymentOrderText
-          ? JSON.parse(paymentOrderText)
-          : {};
+        paymentOrderData = paymentOrderText ? JSON.parse(paymentOrderText) : {};
       } catch (error) {
-        console.error(
-          "Invalid payment API response:",
-          paymentOrderText
-        );
+        console.error('Invalid payment API response:', paymentOrderText);
 
-        throw new Error(
-          "Payment server returned an invalid response."
-        );
+        throw new Error('Payment server returned an invalid response.');
       }
 
-
       if (!paymentOrderResponse.ok) {
-
-        throw new Error(
-          paymentOrderData?.message ||
-          "Unable to create payment order."
-        );
-
+        throw new Error(paymentOrderData?.message || 'Unable to create payment order.');
       }
 
       /*====================================
@@ -1403,42 +961,26 @@ const AppointmentForm = () => {
       ====================================*/
 
       const appointmentWithPayment = {
-
         ...createdAppointment,
 
-        razorpayOrderId:
-          paymentOrderData?.data?.orderId,
+        razorpayOrderId: paymentOrderData?.data?.orderId,
 
-        razorpayKeyId:
-          paymentOrderData?.data?.keyId,
+        razorpayKeyId: paymentOrderData?.data?.keyId,
 
-        paymentAmount:
-          Number(
-            paymentOrderData?.data?.amount || consultaionAmount
-          )
-
+        paymentAmount: Number(paymentOrderData?.data?.amount || appointmentFee),
       };
-
 
       /*====================================
         STORE APPOINTMENT
       ====================================*/
 
-      setAppointmentForPayment(
-        appointmentWithPayment
-      );
-
+      setAppointmentForPayment(appointmentWithPayment);
 
       /*====================================
         STORE PAYMENT AMOUNT
       ====================================*/
 
-      setAppointmentAmount(
-        Number(
-          paymentOrderData?.data?.amount || consultaionAmount
-        )
-      );
-
+      setAppointmentFee(Number(paymentOrderData?.data?.amount || appointmentFee));
 
       /*====================================
         OPEN PAYMENT UI
@@ -1450,21 +992,18 @@ const AppointmentForm = () => {
       ====================================*/
 
       setFormData({
+        name: '',
 
-        name: "",
+        age: '',
 
-        age: "",
+        gender: '',
 
-        gender: "",
+        whatsapp_number: '',
 
-        whatsapp_number: "",
+        appointment_date: '',
 
-        appointment_date: "",
-
-        appointment_time: ""
-
+        appointment_time: '',
       });
-
 
       /*====================================
         CLEAR ERRORS
@@ -1472,179 +1011,97 @@ const AppointmentForm = () => {
 
       setErrors({});
 
-
       /*====================================
         DON'T SHOW SUCCESS MESSAGE
         BEHIND PAYMENT WINDOW
       ====================================*/
 
-      setSuccess("");
-
-    }
-
-
-    catch (error) {
-
+      setSuccess('');
+    } catch (error) {
       /*====================================
         ERROR CONSOLE
       ====================================*/
 
-      console.error(
-        "===================================="
-      );
+      console.error('====================================');
 
-      console.error(
-        "APPOINTMENT API ERROR:",
-        error
-      );
+      console.error('APPOINTMENT API ERROR:', error);
 
-      console.error(
-        "===================================="
-      );
-
+      console.error('====================================');
 
       /*====================================
         SHOW ERROR
       ====================================*/
 
-      setSuccess(
-        `❌ ${error.message ||
-        "Something went wrong. Please try again."
-        }`
-      );
-
-    }
-
-
-    finally {
-
+      setSuccess(`❌ ${error.message || 'Something went wrong. Please try again.'}`);
+    } finally {
       setLoading(false);
-
     }
-
   };
-
 
   /*====================================
     CLOSE PAYMENT
   ====================================*/
 
   const handlePaymentClose = () => {
-
     setShowPayment(false);
-
   };
-
 
   /*====================================
     RETURN
   ====================================*/
 
   return (
-
     <section className="appointment-section">
-
-
       {/*====================================
         APPOINTMENT HEADING
       ====================================*/}
 
       <div className="appointment-heading">
-
-
-        <p className="appointment-subtitle">
-
-          SCHEDULE YOUR VISIT
-
-        </p>
-
+        <p className="appointment-subtitle">SCHEDULE YOUR VISIT</p>
 
         <h2 className="appointment-title">
-
-          Book Your{" "}
-
-          <span>
-            Appointment
-          </span>{" "}
-
-          Today
-
+          Book Your <span>Appointment</span> Today
         </h2>
 
-
         <p className="appointment-description">
-
-          Begin your journey toward a
-          pain-free and healthier life
-          with expert physiotherapy care.
-          Schedule your appointment in
-          just a few simple steps.
-
+          Begin your journey toward a pain-free and healthier life with expert physiotherapy care.
+          Schedule your appointment in just a few simple steps.
         </p>
-
-
       </div>
-
 
       {/*====================================
         APPOINTMENT CARD
       ====================================*/}
 
       <div className="appointment-card">
+        <h2>Take First Step Towards Recovery!</h2>
 
-
-        <h2>
-
-          Take First Step Towards Recovery!
-
-        </h2>
-
-
-        <p>
-
-          Book Appointment Now
-
-        </p>
-
+        <p>Book Appointment Now</p>
 
         {/*====================================
           SUCCESS / ERROR MESSAGE
         ====================================*/}
 
         {success && (
-
           <div
             className={
-              success.startsWith("❌")
-                ? "success-message api-error-message"
-                : "success-message"
+              success.startsWith('❌') ? 'success-message api-error-message' : 'success-message'
             }
           >
-
             {success}
-
           </div>
-
         )}
-
 
         {/*====================================
           FORM
         ====================================*/}
 
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-        >
-
-
+        <form onSubmit={handleSubmit} noValidate>
           {/*====================================
             ROW 1
           ====================================*/}
 
           <div className="appointment-row">
-
-
             {/* NAME */}
 
             <div className="appointment-input">
@@ -1653,28 +1110,13 @@ const AppointmentForm = () => {
                 type="text"
                 name="name"
                 placeholder="Full Name"
-                value={
-                  formData.name
-                }
-                onChange={
-                  handleChange
-                }
+                value={formData.name}
+                onChange={handleChange}
                 autoComplete="name"
               />
 
-
-              {errors.name && (
-
-                <p className="error-text">
-
-                  {errors.name}
-
-                </p>
-
-              )}
-
+              {errors.name && <p className="error-text">{errors.name}</p>}
             </div>
-
 
             {/* AGE */}
 
@@ -1684,40 +1126,21 @@ const AppointmentForm = () => {
                 type="number"
                 name="age"
                 placeholder="Age"
-                value={
-                  formData.age
-                }
-                onChange={
-                  handleChange
-                }
+                value={formData.age}
+                onChange={handleChange}
                 min="1"
                 max="120"
               />
 
-
-              {errors.age && (
-
-                <p className="error-text">
-
-                  {errors.age}
-
-                </p>
-
-              )}
-
+              {errors.age && <p className="error-text">{errors.age}</p>}
             </div>
-
-
           </div>
-
 
           {/*====================================
             ROW 2
           ====================================*/}
 
           <div className="appointment-row">
-
-
             {/* WHATSAPP NUMBER */}
 
             <div className="appointment-input">
@@ -1726,101 +1149,39 @@ const AppointmentForm = () => {
                 type="tel"
                 name="whatsapp_number"
                 placeholder="WhatsApp Number"
-                value={
-                  formData.whatsapp_number
-                }
-                onChange={
-                  handleChange
-                }
+                value={formData.whatsapp_number}
+                onChange={handleChange}
                 maxLength="10"
                 inputMode="numeric"
                 autoComplete="tel"
               />
 
-
-              {errors.whatsapp_number && (
-
-                <p className="error-text">
-
-                  {
-                    errors.whatsapp_number
-                  }
-
-                </p>
-
-              )}
-
+              {errors.whatsapp_number && <p className="error-text">{errors.whatsapp_number}</p>}
             </div>
-
 
             {/* GENDER */}
 
             <div className="appointment-input">
               <FaVenusMars />
-              <select
-                name="gender"
-                value={
-                  formData.gender
-                }
-                onChange={
-                  handleChange
-                }
-              >
+              <select name="gender" value={formData.gender} onChange={handleChange}>
+                <option value="">Gender</option>
 
-                <option value="">
+                <option value="Male">Male</option>
 
-                  Gender
+                <option value="Female">Female</option>
 
-                </option>
-
-
-                <option value="Male">
-
-                  Male
-
-                </option>
-
-
-                <option value="Female">
-
-                  Female
-
-                </option>
-
-
-                <option value="Other">
-
-                  Other
-
-                </option>
-
+                <option value="Other">Other</option>
               </select>
 
-
-              {errors.gender && (
-
-                <p className="error-text">
-
-                  {
-                    errors.gender
-                  }
-
-                </p>
-
-              )}
-
+              {errors.gender && <p className="error-text">{errors.gender}</p>}
             </div>
-
-
           </div>
-
 
           {/*====================================
             APPOINTMENT DATE
           ====================================*/}
 
           <div className="appointment-input full-width">
-
             {/* <input
               type="date"
               name="appointment_date"
@@ -1840,46 +1201,24 @@ const AppointmentForm = () => {
               value={formData.appointment_date}
               onChange={handleChange}
             >
-              <option value="">
-                Select Appointment Date
-              </option>
+              <option value="">Select Appointment Date</option>
 
               {dates1.map((date) => (
-                <option
-                  key={date.value}
-                  value={date.value}
-                  disabled={!date.isWorking}
-                >
+                <option key={date.value} value={date.value} disabled={!date.isWorking}>
                   {date.label} ({date.dayName})
-                  {!date.isWorking
-                    ? ` - ${date.reason || "Clinic Closed"}`
-                    : ""
-                  }
+                  {!date.isWorking ? ` - ${date.reason || 'Clinic Closed'}` : ''}
                 </option>
               ))}
             </select>
 
-            {errors.appointment_date && (
-
-              <p className="error-text">
-
-                {
-                  errors.appointment_date
-                }
-
-              </p>
-
-            )}
-
+            {errors.appointment_date && <p className="error-text">{errors.appointment_date}</p>}
           </div>
-
 
           {/*====================================
             APPOINTMENT TIME
           ====================================*/}
 
           <div className="appointment-input full-width">
-
             <FaClock />
 
             <select
@@ -1887,104 +1226,47 @@ const AppointmentForm = () => {
               value={formData.appointment_time}
               onChange={handleChange}
             >
-
               <option value="">
-
                 {availableTimeSlots2.length === 0
-                  ? "Time Slots Not Available For Selected Date"
-                  : "Select Available Time"
-                }
-
+                  ? 'Time Slots Not Available For Selected Date'
+                  : 'Select Available Time'}
               </option>
 
-
-              {availableTimeSlots2.map(
-                (slot) => (
-
-                  <option
-                    key={slot.value}
-                    value={slot.label}
-                  >
-
-                    {slot.label}
-
-                  </option>
-
-                )
-              )}
-
+              {availableTimeSlots2.map((slot) => (
+                <option key={slot.value} value={slot.label}>
+                  {slot.label}
+                </option>
+              ))}
             </select>
 
-
-            {errors.appointment_time && (
-
-              <p className="error-text">
-
-                {
-                  errors.appointment_time
-                }
-
-              </p>
-
-            )}
-
+            {errors.appointment_time && <p className="error-text">{errors.appointment_time}</p>}
           </div>
-
 
           {/*====================================
             SUBMIT BUTTON
           ====================================*/}
 
-          <button
-            type="submit"
-            className="appointment-btn"
-            disabled={loading}
-          >
-
-            {loading
-              ? "SUBMITTING..."
-              : "SUBMIT"
-            }
-
+          <button type="submit" className="appointment-btn" disabled={loading}>
+            {loading ? 'SUBMITTING...' : 'SUBMIT'}
           </button>
-
-
         </form>
-
-
       </div>
-
 
       {/*====================================
         PAYMENT POPUP
       ====================================*/}
 
       {showPayment && (
-
         <AppointmentPayment
+          appointment={appointmentForPayment}
 
-          appointment={
-            appointmentForPayment
-          }
+          amount={appointmentFee}
 
-          amount={
-            appointmentAmount
-          }
-
-          onClose={
-            handlePaymentClose
-          }
-
+          onClose={handlePaymentClose}
         />
-
       )}
-
-
     </section>
-
   );
-
 };
-
 
 export default AppointmentForm;

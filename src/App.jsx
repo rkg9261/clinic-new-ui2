@@ -1,126 +1,109 @@
-import React from "react";
+import React from 'react';
 
-import {
-  Routes,
-  Route,
-  HashRouter,
-  Outlet,
-} from "react-router-dom";
-
+import { Routes, Route, HashRouter, Outlet } from 'react-router-dom';
 
 //====================================================
 // WEBSITE COMPONENTS
 //====================================================
 
-import Navbar from "./Components/Navbar/Navbar";
-import Footer from "./Components/Footer/Footer";
+import Navbar from './Components/Navbar/Navbar';
+import Footer from './Components/Footer/Footer';
 
-import Hero from "./Components/Hero/Hero";
-import Conditions from "./Components/conditions/Conditions";
-import Therapy from "./Components/Therapy/Therapy";
-import RecoveryProcess from "./Components/RecoveryProcess/RecoveryProcess";
-import Testimonials from "./Components/Testimonials/Testimonials";
-import BlogSlider from "./Components/BlogSlider/BlogSlider";
-import AppointmentForm from "./Components/AppointmentFrom/AppointmentForm";
-
+import Hero from './Components/Hero/Hero';
+import Conditions from './Components/conditions/Conditions';
+import Therapy from './Components/Therapy/Therapy';
+import RecoveryProcess from './Components/RecoveryProcess/RecoveryProcess';
+import Testimonials from './Components/Testimonials/Testimonials';
+import BlogSlider from './Components/BlogSlider/BlogSlider';
+import AppointmentForm from './Components/AppointmentFrom/AppointmentForm';
+import AddAppointmentForm from './Components/AddAppointmentForm/AddAppointmentForm';
 
 //====================================================
 // LOGIN
 //====================================================
 
-import BranchLogin from "./Components/BranchLogin/BranchLogin";
-
+import BranchLogin from './Components/BranchLogin/BranchLogin';
 
 //====================================================
 // CLINIC COMPONENTS
 //====================================================
 
-import HomePage from "./Components/HomePage/HomePage";
-import AddPatientForm from "./Components/AddPatientForm/AddPatientForm";
-import PrescriptionForm from "./Components/PrescriptionForm/PrescriptionForm";
-import Recharge from "./Components/Recharge/Recharge";
-import OpenPatientList from "./Components/OpenPatientList/OpenPatientList";
-import PatientAttendance from "./Components/PatientAttendance/PatientAttendance";
-import ServiceCategory from "./Components/ServiceCategory/ServiceCategory";
-import ServicesSubCategory from "./Components/ServicesSubCategory/ServicesSubCategory";
-import Services from "./Components/Services/Services";
-import AppointmentNew from "./Components/HomePage/AppointmentNew";
-
+import HomePage from './Components/HomePage/HomePage';
+import AddPatientForm from './Components/AddPatientForm/AddPatientForm';
+import PrescriptionForm from './Components/PrescriptionForm/PrescriptionForm';
+import Recharge from './Components/Recharge/Recharge';
+import OpenPatientList from './Components/OpenPatientList/OpenPatientList';
+import PatientAttendance from './Components/PatientAttendance/PatientAttendance';
+import ServiceCategory from './Components/ServiceCategory/ServiceCategory';
+import ServicesSubCategory from './Components/ServicesSubCategory/ServicesSubCategory';
+import Services from './Components/Services/Services';
+import AppointmentNew from './Components/HomePage/AppointmentNew';
 
 //====================================================
 // ADMIN COMPONENTS
 //====================================================
 
-import AddClinic from "./Components/AddClinic/AddClinic";
-import PreviouslyAddedClinics from "./Components/PreviouslyAddedClinics/PreviouslyAddedClinics";
-import Dashboard from "./Components/Dashboard/Dashboard";
-import ClinicSuspended from "./Components/Clinic-suspended/ClinicSuspended";
-
+import AddClinic from './Components/AddClinic/AddClinic';
+import PreviouslyAddedClinics from './Components/PreviouslyAddedClinics/PreviouslyAddedClinics';
+import Dashboard from './Components/Dashboard/Dashboard';
+import ClinicSuspended from './Components/Clinic-suspended/ClinicSuspended';
 
 //====================================================
 // SIDEBARS / LAYOUTS
 //====================================================
 
-import Sidebar1 from "./Components/Sidebar1/Sidebar1";
-import Layout from "./Layout";
+import Sidebar1 from './Components/Sidebar1/Sidebar1';
+import Layout from './Layout';
 
-import ClinicSidebar from "./Components/ClinicSidebar/ClinicSidebar";
-import LayoutClinic from "./LayoutClinic";
-
+import ClinicSidebar from './Components/ClinicSidebar/ClinicSidebar';
+import LayoutClinic from './LayoutClinic';
 
 //====================================================
 // CLINIC SETTINGS
 //====================================================
 
-import MenuSetting from "./Components/MenuSetting/MenuSetting";
-import PatientTreatmentProtocol from "./Components/PaitentTreatmentProtocol/PatientTreatmentProtocol";
-import RechargeHistory from "./Components/RechargeHistory/RechargeHistory";
-import PrescriptionSettingForm from "./Components/PrescriptionSettingForm/PrescriptionSettingForm";
-import AddDoctor from "./Components/AddDoctor/AddDoctor";
-import AddDoctorList from "./Components/AddDoctorList/AddDoctorList";
-import DashboardClinic from "./Components/DashboardClinic/DashboardClinic";
-import AddCoupon from "./Components/AddCoupon/AddCoupon";
-import AddCouponList from "./Components/AddCouponList/AddCouponList";
-
+import MenuSetting from './Components/MenuSetting/MenuSetting';
+import PatientTreatmentProtocol from './Components/PaitentTreatmentProtocol/PatientTreatmentProtocol';
+import RechargeHistory from './Components/RechargeHistory/RechargeHistory';
+import PrescriptionSettingForm from './Components/PrescriptionSettingForm/PrescriptionSettingForm';
+import AddDoctor from './Components/AddDoctor/AddDoctor';
+import AddDoctorList from './Components/AddDoctorList/AddDoctorList';
+import DashboardClinic from './Components/DashboardClinic/DashboardClinic';
+import AddCoupon from './Components/AddCoupon/AddCoupon';
+import AddCouponList from './Components/AddCouponList/AddCouponList';
 
 //====================================================
 // PUBLIC PAGES
 //====================================================
 
-import BookAppointment from "./pages/BookAppointment/BookAppointment";
-import AboutUs from "./pages/AboutUs/AboutUs";
-import AppointmentAvailability from "./pages/Settings/AppointmentAvailability/AppointmentAvailability";
-import FrequentlyAskedQuestions from "./Components/FrequentlyAskedQuestions/FrequentlyAskedQuestions";
-import Profile from "./pages/Profile/Profile";
-import ChangePassword from "./pages/ChangePassword/ChangePassword";
+import BookAppointment from './pages/BookAppointment/BookAppointment';
+import AboutUs from './pages/AboutUs/AboutUs';
+import AppointmentAvailability from './pages/Settings/AppointmentAvailability/AppointmentAvailability';
+import FrequentlyAskedQuestions from './Components/FrequentlyAskedQuestions/FrequentlyAskedQuestions';
+import Profile from './pages/Profile/Profile';
+import ChangePassword from './pages/ChangePassword/ChangePassword';
 
 // tostify
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import AdminProfile from "./pages/AdminProfile/AdminProfile";
-import AdminChangePassword from "./pages/AdminChangePassword/AdminChangePassword";
-import BlogBlock from "./pages/BlogBlock/BlogBlock";
-import Facility from "./pages/Facility/Facility";
-import ClinicPhotos from "./pages/ClinicPhotos/ClinicPhotos";
-import BlogDetail from "./pages/BlogDetails/BlogDetail";
-import FacilityDetails from "./pages/FacilityDetails/FacilityDetails";
-import ClinicPhotoDetails from "./pages/ClinicPhotoDetails/ClinicPhotoDetails";
-import AddBlog from "./pages/BlogBlock/AddBlog";
-import AddFrequentlyAskedQuestion from "./pages/AddFrequentlyAskedQuestion/AddFrequentlyAskedQuestion";
-
-
-
-
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import AdminProfile from './pages/AdminProfile/AdminProfile';
+import AdminChangePassword from './pages/AdminChangePassword/AdminChangePassword';
+import BlogBlock from './pages/BlogBlock/BlogBlock';
+import Facility from './pages/Facility/Facility';
+import ClinicPhotos from './pages/ClinicPhotos/ClinicPhotos';
+import BlogDetail from './pages/BlogDetails/BlogDetail';
+import FacilityDetails from './pages/FacilityDetails/FacilityDetails';
+import ClinicPhotoDetails from './pages/ClinicPhotoDetails/ClinicPhotoDetails';
+import AddBlog from './pages/BlogBlock/AddBlog';
+import AddFrequentlyAskedQuestion from './pages/AddFrequentlyAskedQuestion/AddFrequentlyAskedQuestion';
 
 //====================================================
 // WEBSITE HOME CONTENT
 //====================================================
 
 function WebsiteHome() {
-
   return (
     <>
-
       <Hero />
 
       <Conditions />
@@ -135,12 +118,9 @@ function WebsiteHome() {
 
       <AppointmentForm />
       <FrequentlyAskedQuestions />
-
     </>
   );
-
 }
-
 
 //====================================================
 // WEBSITE LAYOUT
@@ -148,50 +128,33 @@ function WebsiteHome() {
 //====================================================
 
 function WebsiteLayout() {
-
   return (
     <>
-
       <Navbar />
 
       <Outlet />
 
       <Footer />
-
     </>
   );
-
 }
-
 
 //====================================================
 // MAIN APP
 //====================================================
 
 function App() {
-
   return (
-
     <HashRouter>
       {/* react toastify */}
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-      />
+      <ToastContainer position="top-right" autoClose={2000} newestOnTop closeOnClick pauseOnHover />
 
       <Routes>
-
-
         {/*================================================
           PUBLIC WEBSITE ROUTES
         =================================================*/}
 
         <Route element={<WebsiteLayout />}>
-
-
           {/* HOME */}
 
           <Route path="/" element={<WebsiteHome />} />
@@ -210,8 +173,6 @@ function App() {
 
           <Route path="/blog/:id" element={<BlogDetail />} />
 
-
-
           {/* Facility (therapy) */}
           <Route path="/facility" element={<Facility />} />
 
@@ -222,7 +183,6 @@ function App() {
 
           <Route path="/clinic-photos/:id" element={<ClinicPhotoDetails />} />
         </Route>
-
 
         {/*================================================
           LOGIN ROUTE
@@ -235,17 +195,13 @@ function App() {
         =================================================*/}
 
         <Route element={<LayoutClinic />}>
-
-
           {/* CLINIC DASHBOARD */}
 
           <Route path="/dashboard-clinic" element={<DashboardClinic />} />
 
-
           {/* HOME PAGE (Appointment list)*/}
 
           <Route path="/homepage" element={<HomePage />} />
-
 
           {/* Appointment New List */}
 
@@ -255,6 +211,10 @@ function App() {
 
           <Route path="/addpatient" element={<AddPatientForm />} />
 
+          {/* ADD APPOINTMENT */}
+
+          <Route path="/addappointment" element={<AddAppointmentForm />} />
+
           {/* SERVICES */}
 
           <Route path="/services" element={<Services />} />
@@ -262,10 +222,6 @@ function App() {
           {/* SERVICE CATEGORY */}
 
           <Route path="/category" element={<ServiceCategory />} />
-
-
-
-
 
           {/* SERVICE SUB CATEGORY */}
 
@@ -292,8 +248,6 @@ function App() {
 
           <Route path="/time-slot" element={<AppointmentAvailability />} />
 
-
-
           {/* MENU SETTINGS */}
 
           <Route path="/menu-settings" element={<MenuSetting />} />
@@ -312,27 +266,15 @@ function App() {
 
           {/* ATTENDANCE */}
 
-          <Route
-            path="/attendance"
-            element={<PatientAttendance />}
-          />
-
+          <Route path="/attendance" element={<PatientAttendance />} />
 
           {/* TREATMENT PROTOCOL */}
 
-          <Route
-            path="/treatment-protocol"
-            element={<PatientTreatmentProtocol />}
-          />
-
+          <Route path="/treatment-protocol" element={<PatientTreatmentProtocol />} />
 
           {/* PRESCRIPTION */}
 
-          <Route
-            path="/prescription"
-            element={<PrescriptionForm />}
-          />
-
+          <Route path="/prescription" element={<PrescriptionForm />} />
 
           {/* AddBlog */}
           <Route path="/admin/add-blog" element={<AddBlog />} />
@@ -340,23 +282,16 @@ function App() {
 
           <Route path="/admin/add-faq" element={<AddFrequentlyAskedQuestion />} />
 
-
           {/* Clinic Profile */}
           <Route path="/clinic-profile" element={<Profile />} />
           <Route path="/change-password" element={<ChangePassword />} />
-
-
-
         </Route>
-
 
         {/*================================================
           ADMIN ROUTES
         =================================================*/}
 
         <Route element={<Layout />}>
-
-
           {/* ADD CLINIC */}
 
           <Route path="/add-clinic" element={<AddClinic />} />
@@ -379,11 +314,9 @@ function App() {
           <Route path="/admin-change-password" element={<AdminChangePassword />} />
         </Route>
 
-
         {/*================================================
           OTHER ROUTES
         =================================================*/}
-
 
         {/* ADMIN SIDEBAR */}
 
@@ -392,18 +325,9 @@ function App() {
         {/* CLINIC SIDEBAR */}
 
         <Route path="/sidebar-clinic" element={<ClinicSidebar />} />
-
-
-
-
-
       </Routes>
-
     </HashRouter>
-
   );
-
 }
-
 
 export default App;

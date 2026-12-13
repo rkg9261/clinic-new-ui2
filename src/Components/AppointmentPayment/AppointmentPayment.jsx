@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
-import "./AppointmentPayment.css";
-import { API } from "../../config/api";
-import AppointmentReceipt from "../AppointmentReceipt/AppointmentReceipt";
+import React, { useEffect, useState } from 'react';
+import './AppointmentPayment.css';
+import { API } from '../../config/api';
+import AppointmentReceiptImage from '../AppointmentReceipt/AppointmentReceiptImage';
 
 import {
   FaTimes,
@@ -18,432 +18,401 @@ import {
   FaRedo,
   FaArrowLeft,
   FaSpinner,
-} from "react-icons/fa";
+} from 'react-icons/fa';
 
-
-const AppointmentPayment = ({
-  appointment,
-  onClose,
-}) => {
-
+const AppointmentPayment = ({ appointment, onClose }) => {
   /* RAZORPAY TEST CONFIG*/
 
+  const [couponCode, setCouponCode] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState('');
+  const [couponData, setCouponData] = useState(null);
+  const [razorpayOrder, setRazorpayOrder] = useState(null);
 
+  //const BASE_AMOUNT = Number(appointment?.paymentAmount || 300);
+  /* APPOINTMENT AMOUNT */
+
+  const BASE_AMOUNT = Number(
+    couponData?.appointmentFee ?? razorpayOrder?.bookingAmount ?? appointment?.paymentAmount ?? 300
+  );
+
+  //const DISCOUNT_AMOUNT = Number(couponData?.discount_amount || 0);
+  /* DISCOUNT AMOUNT */
+
+  const DISCOUNT_AMOUNT = Number(couponData?.discountAmount ?? razorpayOrder?.discountAmount ?? 0);
+
+  const FINAL_AMOUNT = Math.max(0, BASE_AMOUNT - DISCOUNT_AMOUNT);
+  /* FINAL AMOUNT */
+
+  const RAZORPAY_AMOUNT = Number(
+    couponData?.payableAmount ?? razorpayOrder?.paymentAmount ?? appointment?.paymentAmount ?? 300
+  );
 
   const RAZORPAY_KEY_ID =
-    appointment?.razorpayKeyId;
+    couponData?.razorpayKeyId || razorpayOrder?.razorpayKeyId || appointment?.razorpayKeyId;
 
   const RAZORPAY_ORDER_ID =
-    appointment?.razorpayOrderId;
+    couponData?.razorpayOrderId || razorpayOrder?.razorpayOrderId || appointment?.razorpayOrderId;
 
-  const RAZORPAY_AMOUNT =
-    Number(
-      appointment?.paymentAmount || 150
-    );
-
+  // const RAZORPAY_AMOUNT =
+  //   Number(
+  //     razorpayOrder?.paymentAmount ?? appointment?.paymentAmount ?? 300
+  //   );
 
   /*PAYMENT STATES */
 
-
-
   const [paymentLoading, setPaymentLoading] = useState(false);
-
 
   const [paymentSuccess, setPaymentSuccess] = useState(false);
 
-
   const [paymentFailed, setPaymentFailed] = useState(false);
 
+  const [paymentError, setPaymentError] = useState('');
 
-  const [paymentError, setPaymentError] = useState("");
-
-
-  const [
-    paymentInformation,
-    setPaymentInformation
-  ] = useState({
-    paymentId: "",
-    orderId: "",
-    signature: "",
+  const [paymentInformation, setPaymentInformation] = useState({
+    paymentId: '',
+    orderId: '',
+    signature: '',
   });
-
 
   /*LOAD RAZORPAY SCRIPT*/
 
-
-
   useEffect(() => {
-
-    if (
-      document.querySelector(
-        'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
-      )
-    ) {
+    if (document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
       return;
     }
 
-    const script =
-      document.createElement("script");
+    const script = document.createElement('script');
 
-    script.src =
-      "https://checkout.razorpay.com/v1/checkout.js";
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
 
     script.async = true;
 
     document.body.appendChild(script);
 
     return () => {
-
       // Razorpay can reuse this script.
     };
-
   }, []);
 
+  // Apply coupon function
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      setCouponError('Please enter coupon code');
+      return;
+    }
+
+    try {
+      setCouponLoading(true);
+      setCouponError('');
+      //setCouponData(null);
+
+      const response = await fetch(API.COUPON_VALIDATE, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          appointmentId: appointment?.appointmentId,
+          coupon_code: couponCode.trim().toUpperCase(),
+        }),
+      });
+
+      const result = await response.json();
+      console.log('Coupon API response:', result);
+
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(result.message || 'Invalid coupon');
+      }
+
+      if (result.success) {
+        console.log('Original:', result.data.appointmentFee);
+        console.log('Discount:', result.data.discountAmount);
+        console.log('Payable:', result.data.payableAmount);
+        //RAZORPAY_AMOUNT = Number(result.data.payableAmount);
+        //setCouponData(result.data);
+        //console.log('Coupon Data:', couponData);
+      }
+
+      setCouponData(result.data);
+      console.log('Coupon data received:', result.data);
+    } catch (error) {
+      setCouponData(null);
+      setCouponError(error.message);
+    } finally {
+      setCouponLoading(false);
+    }
+  };
 
   /*OPEN RAZORPAY */
 
-  const handlePayNow = () => {
-
+  const handlePayNow = async () => {
     try {
-
       setPaymentLoading(true);
       setPaymentFailed(false);
       setPaymentSuccess(false);
-      setPaymentError("");
+      setPaymentError('');
 
+      // const orderResponse = await fetch(API.CREATE_ORDER_WITH_COUPON, {
+      const orderResponse = await fetch(API.CREATE_PAYMENT_ORDER, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          appointmentId: appointment?.appointmentId,
+          coupon_code: couponData?.couponCode || null,
+        }),
+      });
+
+      const orderResult = await orderResponse.json();
+
+      if (!orderResponse.ok || !orderResult.success) {
+        throw new Error(orderResult.message || 'Unable to create payment order');
+      }
+
+      setRazorpayOrder(orderResult.data);
+      const orderData = orderResult.data;
+
+      if (
+        !orderData.razorpayOrderId ||
+        !orderData.razorpayKeyId ||
+        !Number.isFinite(Number(orderData.razorpayAmount)) ||
+        Number(orderData.razorpayAmount) <= 0
+      ) {
+        throw new Error('Invalid Razorpay order details.');
+      }
 
       /*====================================
         VALIDATE KEY
       ====================================*/
+      //console.log('RAZORPAY_ORDER:', razorpayOrder);
+      console.log('orderData:', orderData);
+      // console.log('RAZORPAY_KEY_ID:', razorpayOrder.razorpayKeyId);
+      // console.log('RAZORPAY_ORDER_ID:', razorpayOrder.razorpayOrderId);
+      // console.log('RAZORPAY_AMOUNT:', razorpayOrder.razorpayAmount);
+      // console.log('APPOINTMENT:', appointment);
+      // console.log('COUPON DATA:', couponData);
+      // console.log('FINAL AMOUNT:', FINAL_AMOUNT);
 
-      if (!RAZORPAY_KEY_ID) {
+      console.log('razorpayOrder', razorpayOrder);
+      console.log('couponData?.razorpayKeyId', couponData);
+      console.log('appointment?.razorpayKeyId', appointment);
 
-        throw new Error(
-          "Razorpay Key ID is missing."
-        );
-
+      console.log('RAZORPAY_KEY_ID:', RAZORPAY_KEY_ID);
+      if (!orderData.razorpayKeyId) {
+        throw new Error('Razorpay Key ID is missing.');
       }
-
 
       /*====================================
         VALIDATE ORDER ID
       ====================================*/
 
-      if (!RAZORPAY_ORDER_ID) {
-
-        throw new Error(
-          "Razorpay Order ID is missing."
-        );
-
+      if (!orderData.razorpayOrderId) {
+        throw new Error('Razorpay Order ID is missing.');
       }
-
 
       /*====================================
         CHECK RAZORPAY SCRIPT
       ====================================*/
 
       if (!window.Razorpay) {
-
-        throw new Error(
-          "Razorpay Checkout is still loading. Please try again."
-        );
-
+        throw new Error('Razorpay Checkout is still loading. Please try again.');
       }
-
 
       /*====================================
         RAZORPAY OPTIONS
       ====================================*/
 
       const options = {
+        // key: RAZORPAY_KEY_ID,
+        // amount: Math.round(RAZORPAY_AMOUNT * 100), // Convert to paise
+        // currency: "INR",
+        // name: "Krishna Advance Physio Clinic",
+        // description: "Appointment Payment",
+        // order_id: RAZORPAY_ORDER_ID,
 
-        key:
-          RAZORPAY_KEY_ID,
+        key: orderData.razorpayKeyId,
 
-        amount:
-          Math.round(
-            RAZORPAY_AMOUNT * 100
-          ),
+        // Exact amount created by backend, in paise
+        amount: couponData?.payableAmount
+          ? Number(couponData.payableAmount)
+          : Number(orderData.razorpayAmount),
 
-        currency:
-          "INR",
+        //currency: orderData.currency || 'INR',
+        currency: 'INR',
 
-        name:
-          "Krishna Advance Physio Clinic",
+        order_id: orderData.razorpayOrderId,
 
-        description:
-          "Appointment Payment",
-
-        order_id:
-          RAZORPAY_ORDER_ID,
-
+        name: 'Krishna Advance Physio Clinic',
+        description: 'Appointment Payment',
 
         /* PREFILL */
 
         prefill: {
+          name: appointment?.name || '',
 
-          name:
-            appointment?.name || "",
-
-          contact:
-            appointment?.whatsapp_number
-              ?.replace("+91", "") || ""
-
+          contact: appointment?.whatsapp_number?.replace('+91', '') || '',
         },
-
 
         /* NOTES */
 
         notes: {
+          appointmentId: String(appointment?.appointmentId || ''),
 
-          appointmentId:
-            String(
-              appointment?.appointmentId || ""
-            ),
-
-          patientName:
-            appointment?.name || ""
-
+          patientName: appointment?.name || '',
         },
-
 
         /* THEME */
 
         theme: {
-
-          color:
-            "#00796b"
-
+          color: '#00796b',
         },
-
 
         /*====================================
           PAYMENT SUCCESS
         ====================================*/
 
-        handler:
-          async function (response) {
+        handler: async function (response) {
+          console.log('RAZORPAY SUCCESS:', response);
 
-            console.log(
-              "RAZORPAY SUCCESS:",
-              response
-            );
+          try {
+            setPaymentLoading(true);
 
-
-            try {
-
-              setPaymentLoading(true);
-
-
-              /*====================================
+            /*====================================
                 VERIFY PAYMENT WITH BACKEND
               ====================================*/
 
-              const verifyResponse =
-                await fetch(API.VERIFY_PAYMENT,
-                  //`${API.BASE_URL}/api/payments/verify`,
-                  {
+            const verifyResponse = await fetch(
+              API.VERIFY_PAYMENT,
+              //`${API.BASE_URL}/api/payments/verify`,
+              {
+                method: 'POST',
 
-                    method:
-                      "POST",
+                headers: {
+                  'Content-Type': 'application/json',
 
-                    headers: {
+                  Accept: 'application/json',
+                },
 
-                      "Content-Type":
-                        "application/json",
+                body: JSON.stringify({
+                  appointmentId: appointment?.appointmentId,
 
-                      "Accept":
-                        "application/json"
+                  razorpay_order_id: response.razorpay_order_id,
 
-                    },
+                  razorpay_payment_id: response.razorpay_payment_id,
 
-                    body:
-                      JSON.stringify({
+                  razorpay_signature: response.razorpay_signature,
+                }),
+              }
+            );
 
-                        appointmentId:
-                          appointment?.appointmentId,
+            const verifyData = await verifyResponse.json();
 
-                        razorpay_order_id:
-                          response.razorpay_order_id,
+            console.log('PAYMENT VERIFY RESPONSE:', verifyData);
 
-                        razorpay_payment_id:
-                          response.razorpay_payment_id,
-
-                        razorpay_signature:
-                          response.razorpay_signature
-
-                      })
-
-                  }
-                );
-
-
-              const verifyData =
-                await verifyResponse.json();
-
-
-              console.log(
-                "PAYMENT VERIFY RESPONSE:",
-                verifyData
-              );
-
-
-              /*====================================
+            /*====================================
                 VERIFICATION FAILED
               ====================================*/
 
-              // if (!verifyResponse.ok) {
+            // if (!verifyResponse.ok || !verifyData.success) {
 
-              //   throw new Error(
-              //     verifyData?.message ||
-              //     "Payment verification failed."
-              //   );
+            //   throw new Error(
+            //     verifyData.message || "Payment verification failed."
+            //   );
 
-              // }
+            // }
 
-
-              /*====================================
+            /*====================================
                 STORE PAYMENT INFORMATION
               ====================================*/
 
-              setPaymentInformation({
+            setPaymentInformation({
+              paymentId: response.razorpay_payment_id,
 
-                paymentId:
-                  response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
 
-                orderId:
-                  response.razorpay_order_id,
+              signature: response.razorpay_signature,
+            });
 
-                signature:
-                  response.razorpay_signature
-
-              });
-
-
-              /*====================================
+            /*====================================
                 PAYMENT SUCCESS
               ====================================*/
 
-              setPaymentLoading(false);
+            setPaymentLoading(false);
 
-              setPaymentFailed(false);
+            setPaymentFailed(false);
 
-              setPaymentSuccess(true);
+            setPaymentSuccess(true);
+          } catch (error) {
+            console.error('PAYMENT VERIFICATION ERROR:', error);
 
-            }
+            setPaymentLoading(false);
 
-            catch (error) {
+            setPaymentSuccess(false);
 
-              console.error(
-                "PAYMENT VERIFICATION ERROR:",
-                error
-              );
+            setPaymentFailed(true);
 
-              setPaymentLoading(false);
-
-              setPaymentSuccess(false);
-
-              setPaymentFailed(true);
-
-              setPaymentError(
-                error.message ||
-                "Payment verification failed."
-              );
-
-            }
-
-          },
-
+            setPaymentError(error.message || 'Payment verification failed.');
+          }
+        },
 
         /*====================================
           MODAL DISMISS
         ====================================*/
 
         modal: {
-
-          ondismiss:
-            function () {
-
-              setPaymentLoading(false);
-
-            }
-
-        }
-
+          ondismiss: function () {
+            setPaymentLoading(false);
+          },
+        },
       };
-
 
       /*====================================
         CREATE RAZORPAY INSTANCE
       ====================================*/
 
-      const razorpay =
-        new window.Razorpay(options);
-
+      const razorpay = new window.Razorpay(options);
 
       /*====================================
         PAYMENT FAILED
       ====================================*/
 
       razorpay.on(
-        "payment.failed",
+        'payment.failed',
 
         function (response) {
-
-          console.error(
-            "RAZORPAY PAYMENT FAILED:",
-            response
-          );
-
+          console.error('RAZORPAY PAYMENT FAILED:', response);
 
           const errorDescription =
-            response?.error?.description ||
-            response?.error?.reason ||
-            "Payment failed.";
+            response?.error?.description || response?.error?.reason || 'Payment failed.';
 
-
-          setPaymentError(
-            errorDescription
-          );
-
+          setPaymentError(errorDescription);
 
           setPaymentLoading(false);
 
           setPaymentSuccess(false);
 
           setPaymentFailed(true);
-
         }
       );
-
 
       /*====================================
         OPEN RAZORPAY
       ====================================*/
 
       razorpay.open();
-
-    }
-
-    catch (error) {
-
-      console.error(
-        "RAZORPAY ERROR:",
-        error
-      );
-
+    } catch (error) {
+      console.error('RAZORPAY ERROR:', error);
 
       setPaymentLoading(false);
 
       setPaymentFailed(true);
 
-      setPaymentError(
-        error.message ||
-        "Unable to open Razorpay Checkout."
-      );
-
+      setPaymentError(error.message || 'Unable to open Razorpay Checkout.');
     }
-
   };
   //old code for handlePayNow function is commented out below. It seems like you want to keep it for reference or future use.
   // const handlePayNow = () => {
@@ -458,10 +427,7 @@ const AppointmentPayment = ({
 
   //     setPaymentError("");
 
-
   //     /*  VALIDATE KEY */
-
-
 
   //     if (!RAZORPAY_KEY_ID) {
 
@@ -471,10 +437,7 @@ const AppointmentPayment = ({
 
   //     }
 
-
   //     /* VALIDATE ORDER ID   */
-
-
 
   //     if (!RAZORPAY_ORDER_ID) {
 
@@ -484,10 +447,7 @@ const AppointmentPayment = ({
 
   //     }
 
-
   //     /* CHECK RAZORPAY SCRIPT*/
-
-
 
   //     if (!window.Razorpay) {
 
@@ -497,10 +457,7 @@ const AppointmentPayment = ({
 
   //     }
 
-
   //     /* RAZORPAY OPTIONS*/
-
-
 
   //     const options = {
 
@@ -519,10 +476,7 @@ const AppointmentPayment = ({
   //       order_id:
   //         RAZORPAY_ORDER_ID,
 
-
   //       /*   PREFILL */
-
-
 
   //       prefill: {
 
@@ -536,10 +490,7 @@ const AppointmentPayment = ({
 
   //       },
 
-
   //       /* NOTES*/
-
-
 
   //       notes: {
 
@@ -553,10 +504,7 @@ const AppointmentPayment = ({
 
   //       },
 
-
   //       /* THEME*/
-
-
 
   //       theme: {
 
@@ -564,10 +512,7 @@ const AppointmentPayment = ({
 
   //       },
 
-
   //       /* SUCCESS  */
-
-
 
   //       handler: function (
   //         response
@@ -578,7 +523,6 @@ const AppointmentPayment = ({
   //           response
   //         );
 
-
   //         /*
   //           Razorpay returns:
 
@@ -586,7 +530,6 @@ const AppointmentPayment = ({
   //           response.razorpay_order_id
   //           response.razorpay_signature
   //         */
-
 
   //         setPaymentInformation({
 
@@ -601,7 +544,6 @@ const AppointmentPayment = ({
 
   //         });
 
-
   //         setPaymentLoading(false);
 
   //         setPaymentFailed(false);
@@ -610,10 +552,7 @@ const AppointmentPayment = ({
 
   //       },
 
-
   //       /* MODAL DISMISS */
-
-
 
   //       modal: {
 
@@ -627,18 +566,12 @@ const AppointmentPayment = ({
 
   //     };
 
-
   //     /* CREATE RAZORPAY INSTANCE*/
-
-
 
   //     const razorpay =
   //       new window.Razorpay(options);
 
-
   //     /* PAYMENT FAILED*/
-
-
 
   //     razorpay.on(
   //       "payment.failed",
@@ -648,7 +581,6 @@ const AppointmentPayment = ({
   //           "RAZORPAY PAYMENT FAILED:",
   //           response
   //         );
-
 
   //         const errorDescription =
   //           response?.error?.description ||
@@ -668,10 +600,7 @@ const AppointmentPayment = ({
   //       }
   //     );
 
-
   //     /* OPEN RAZORPAY CHECKOUT*/
-
-
 
   //     razorpay.open();
 
@@ -681,7 +610,6 @@ const AppointmentPayment = ({
   //       "RAZORPAY ERROR:",
   //       error
   //     );
-
 
   //     setPaymentLoading(false);
 
@@ -696,34 +624,23 @@ const AppointmentPayment = ({
 
   // };
 
-
   /*RETRY*/
 
-
-
   const handleRetry = () => {
-
     setPaymentFailed(false);
 
-    setPaymentError("");
+    setPaymentError('');
 
     setPaymentLoading(false);
 
     setTimeout(() => {
-
       handlePayNow();
-
     }, 100);
-
   };
-
 
   /*CLOSE*/
 
-
-
   const handleClose = () => {
-
     if (paymentLoading) {
       return;
     }
@@ -731,18 +648,12 @@ const AppointmentPayment = ({
     if (onClose) {
       onClose();
     }
-
   };
-
 
   /*SUCCESS SCREEN*/
 
-
-
   if (paymentSuccess) {
-
     return (
-
       /* OLD SUCCESS SCREEN */
       /*
             <div className="appointment-payment-overlay">
@@ -853,141 +764,103 @@ const AppointmentPayment = ({
       */
 
       /* NEW SUCCESS SCREEN */
-      <AppointmentReceipt
-        appointment={appointment}
+      // <AppointmentReceipt
+      //   appointment={appointment}
+      //   payment={{
+      //     amount: RAZORPAY_AMOUNT,
+      //     paymentId: paymentInformation.paymentId,
+      //     orderId: paymentInformation.orderId,
+      //     signature: paymentInformation.signature
+      //   }}
+      //   onClose={handleClose}
+      // />
+
+      <AppointmentReceiptImage
+        appointment={{
+          ...appointment,
+          coupon_code: couponData?.coupon_code || null,
+          discount_amount: DISCOUNT_AMOUNT,
+          payable_amount: RAZORPAY_AMOUNT,
+        }}
         payment={{
           amount: RAZORPAY_AMOUNT,
           paymentId: paymentInformation.paymentId,
           orderId: paymentInformation.orderId,
-          signature: paymentInformation.signature
+          signature: paymentInformation.signature,
         }}
         onClose={handleClose}
       />
-
     );
-
   }
-
 
   /*
      FAILURE SCREEN
   */
 
   if (paymentFailed) {
-
     return (
-
       <div className="appointment-payment-overlay">
-
         <div className="appointment-payment-modal">
-
-          <button
-            className="appointment-payment-close"
-            onClick={handleClose}
-          >
+          <button className="appointment-payment-close" onClick={handleClose}>
             <FaTimes />
           </button>
 
-
           <div className="appointment-payment-failure">
-
             <div className="appointment-payment-failure-icon">
-
               <FaExclamationTriangle />
-
             </div>
 
-
-            <h2>
-              Payment Failed
-            </h2>
-
+            <h2>Payment Failed</h2>
 
             <p className="appointment-payment-failure-text">
-
-              {paymentError ||
-                "Your Razorpay test payment failed."}
-
+              {paymentError || 'Your Razorpay test payment failed.'}
             </p>
 
-
             <div className="appointment-payment-failure-amount">
-
               <FaRupeeSign />
 
               {RAZORPAY_AMOUNT.toFixed(2)}
-
             </div>
 
-
-            <button
-              className="appointment-payment-retry-button"
-              onClick={handleRetry}
-            >
-
+            <button className="appointment-payment-retry-button" onClick={handleRetry}>
               <FaRedo />
-
               Retry Payment
-
             </button>
-
 
             <button
               className="appointment-payment-back-button"
               onClick={() => {
-
                 setPaymentFailed(false);
 
-                setPaymentError("");
-
+                setPaymentError('');
               }}
             >
-
               <FaArrowLeft />
-
               Back to Payment
-
             </button>
-
           </div>
-
         </div>
-
       </div>
-
     );
-
   }
-
 
   /*
      MAIN PAYMENT UI
   */
 
   return (
-
     <div className="appointment-payment-overlay">
-
       <div className="appointment-payment-modal">
-
         {/* 
             HEADER
          */}
 
         <div className="appointment-payment-header">
-
           <div>
+            <h2>Appointment Payment</h2>
 
-            <h2>
-              Appointment Payment
-            </h2>
-
-            <p>
-              Secure Razorpay Payment
-            </p>
-
+            <p>Secure Razorpay Payment</p>
           </div>
-
 
           <button
             className="appointment-payment-close"
@@ -996,116 +869,102 @@ const AppointmentPayment = ({
           >
             <FaTimes />
           </button>
-
         </div>
-
 
         {/* 
             APPOINTMENT
          */}
 
         <div className="appointment-payment-appointment-card">
-
-          <div className="appointment-payment-card-title">
-
-            Appointment Details
-
-          </div>
-
+          <div className="appointment-payment-card-title">Appointment Details</div>
 
           <div className="appointment-payment-info-grid">
-
             <div className="appointment-payment-info-item">
-
               <FaUser />
 
               <div>
+                <span>Patient</span>
 
-                <span>
-                  Patient
-                </span>
-
-                <strong>
-                  {appointment?.name || "-"}
-                </strong>
-
+                <strong>{appointment?.name || '-'}</strong>
               </div>
-
             </div>
 
-
             <div className="appointment-payment-info-item">
-
               <FaPhoneAlt />
 
               <div>
+                <span>Mobile</span>
 
-                <span>
-                  Mobile
-                </span>
-
-                <strong>
-                  {appointment?.whatsapp_number || "-"}
-                </strong>
-
+                <strong>{appointment?.whatsapp_number || '-'}</strong>
               </div>
-
             </div>
 
-
             <div className="appointment-payment-info-item">
-
               <FaCalendarAlt />
 
               <div>
+                <span>Date</span>
 
-                <span>
-                  Date
-                </span>
-
-                <strong>
-                  {appointment?.appointment_date || "-"}
-                </strong>
-
+                <strong>{appointment?.appointment_date || '-'}</strong>
               </div>
-
             </div>
 
-
             <div className="appointment-payment-info-item">
-
               <FaClock />
 
               <div>
-
-                <span>
-                  Time
-                </span>
+                <span>Time</span>
 
                 <strong>
+                  {appointment?.appointment_time || '-'}
 
-                  {appointment?.appointment_time || "-"}
-
-                  {appointment?.appointment_time_to
-                    ? ` - ${appointment.appointment_time_to}`
-                    : ""}
-
+                  {appointment?.appointment_time_to ? ` - ${appointment.appointment_time_to}` : ''}
                 </strong>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
 
+        {/* COUPON SECTION */}
+
+        <div className="appointment-payment-coupon">
+          <h3>Have a Coupon Code?</h3>
+
+          <div className="coupon-input-row">
+            <input
+              type="text"
+              placeholder="Enter coupon code"
+              value={couponCode}
+              onChange={(e) => {
+                setCouponCode(e.target.value.toUpperCase());
+                setCouponError('');
+                setCouponData(null);
+                //setRazorpayOrder(null);
+              }}
+              disabled={paymentLoading}
+            />
+
+            <button
+              type="button"
+              onClick={handleApplyCoupon}
+              disabled={couponLoading || paymentLoading}
+            >
+              {couponLoading ? 'Applying...' : 'Apply'}
+            </button>
+          </div>
+
+          {couponError && <p className="coupon-error">{couponError}</p>}
+
+          {couponData && (
+            <p className="coupon-success">Coupon {couponData.coupon_code} applied successfully!</p>
+          )}
+        </div>
 
         {/* 
             AMOUNT
          */}
 
-        <div className="appointment-payment-amount-section">
+        {/* <div className="appointment-payment-amount-section">
 
           <div className="appointment-payment-amount-label">
 
@@ -1123,14 +982,29 @@ const AppointmentPayment = ({
           </div>
 
 
-          {/* <p className="appointment-payment-test-note">
+          <p className="appointment-payment-test-note">Razorpay Test Mode</p>
 
-            Razorpay Test Mode
+        </div> */}
 
-          </p> */}
+        <div className="appointment-payment-amount-section">
+          <div className="payment-price-row">
+            <span>Appointment Fee</span>
+            <strong>₹{BASE_AMOUNT.toFixed(2)}</strong>
+          </div>
 
+          {DISCOUNT_AMOUNT > 0 && (
+            <div className="payment-price-row discount-row">
+              <span>Coupon Discount</span>
+              <strong>- ₹{DISCOUNT_AMOUNT.toFixed(2)}</strong>
+            </div>
+          )}
+
+          <div className="payment-price-total">
+            <span>Amount To Be Paid</span>
+
+            <strong>₹{RAZORPAY_AMOUNT.toFixed(2)}</strong>
+          </div>
         </div>
-
 
         {/* 
             PAY
@@ -1142,47 +1016,29 @@ const AppointmentPayment = ({
           onClick={handlePayNow}
           disabled={paymentLoading}
         >
-
           {paymentLoading ? (
-
             <>
               <FaSpinner className="appointment-payment-spinner" />
-
               Opening Razorpay...
-
             </>
-
           ) : (
-
             <>
               <FaCreditCard />
-
-              Pay ₹
-              {RAZORPAY_AMOUNT.toFixed(2)}
-
+              Pay ₹{RAZORPAY_AMOUNT.toFixed(2)}
             </>
-
           )}
-
         </button>
-
 
         {/* 
             SECURITY
          */}
 
         <div className="appointment-payment-security">
-
           <div>
-
             <FaLock />
 
-            <span>
-              Razorpay Secure Checkout
-            </span>
-
+            <span>Razorpay Secure Checkout</span>
           </div>
-
 
           {/* <div>
 
@@ -1193,9 +1049,7 @@ const AppointmentPayment = ({
             </span>
 
           </div> */}
-
         </div>
-
 
         {/* 
             TEST WARNING
@@ -1212,14 +1066,9 @@ const AppointmentPayment = ({
           </span>
 
         </div> */}
-
       </div>
-
     </div>
-
   );
-
 };
-
 
 export default AppointmentPayment;
