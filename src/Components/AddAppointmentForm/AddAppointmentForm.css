@@ -19,6 +19,12 @@ body {
 }
 
 /* FORM CONTAINER */
+/* appointment fee bold and highlighted */
+.amount-label {
+  font-weight: 600 !important;
+  font-size: 25px !important;
+  color: #212ea0 !important;
+}
 
 .appointment-container-addappointment {
   width: 100%;
@@ -128,6 +134,7 @@ textarea {
 /* PAYMENT */
 
 .payment-section {
+  display: grid;
   margin-top: 25px;
   padding: 20px;
 

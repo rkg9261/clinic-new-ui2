@@ -3,29 +3,298 @@ import './AddAppointmentForm.css';
 import { useNavigate } from 'react-router-dom';
 import { BASE_URL } from '../../config/api';
 import { toast } from 'react-toastify';
-
+import Cookies from 'js-cookie';
+import {
+  FaUser,
+  FaBirthdayCake,
+  FaWhatsapp,
+  FaCalendarAlt,
+  FaClock,
+  FaVenusMars,
+  FaCheckCircle,
+  FaExclamationCircle,
+} from 'react-icons/fa';
 //region AddAppointmentForm Component
 export default function AddAppointmentForm() {
   const navigate = useNavigate();
 
   const formRef = useRef(null);
+
+  const [loadingDates, setLoadingDates] = useState(false);
+  const [dates1, setDates] = useState([]);
+  const [availableTimeSlots2, setAvailableTimeSlots2] = useState([]);
+  const TIME_SLOTS = [
+    //this can be empty
+    {
+      label: '10:30 AM',
+      from: '10:30 AM',
+      to: '11:00 AM',
+    },
+
+    {
+      label: '11:00 AM',
+      from: '11:00 AM',
+      to: '11:30 AM',
+    },
+
+    {
+      label: '11:30 AM',
+      from: '11:30 AM',
+      to: '12:00 PM',
+    },
+
+    {
+      label: '12:00 PM',
+      from: '12:00 PM',
+      to: '12:30 PM',
+    },
+
+    {
+      label: '12:30 PM',
+      from: '12:30 PM',
+      to: '01:00 PM',
+    },
+
+    {
+      label: '05:15 PM',
+      from: '05:15 PM',
+      to: '05:45 PM',
+    },
+
+    {
+      label: '06:00 PM',
+      from: '06:00 PM',
+      to: '06:30 PM',
+    },
+
+    {
+      label: '06:30 PM',
+      from: '06:30 PM',
+      to: '07:00 PM',
+    },
+  ];
   // ==========================================
   // FORM STATE
   // ==========================================
+  const appointmentFee = 300;
   const [formData, setFormData] = useState({
     name: '',
     age: '',
     gender: 'Male',
-    mobile: '',
+    whatsapp_number: '',
     //address: '',
     //problem: '',
     appointmentType: 'Instant',
-    appointmentDate: '',
-    appointmentTime: '',
+    appointment_date: '',
+    appointment_time: '',
+    appointment_fee: appointmentFee, // Set the appointment fee here
     cash: '',
     upi: '',
     total: '',
   });
+  //scroll to top on page load
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+    loadAvailableDates();
+  }, []);
+
+  const convertTimeToMinutes = (timeString) => {
+    const [time, modifier] = timeString.split(' ');
+
+    let [hours, minutes] = time.split(':').map(Number);
+
+    if (modifier === 'PM' && hours !== 12) {
+      hours += 12;
+    }
+
+    if (modifier === 'AM' && hours === 12) {
+      hours = 0;
+    }
+
+    return hours * 60 + minutes;
+  };
+
+  const loadAvailableDates = async () => {
+    try {
+      setLoadingDates(true);
+
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(Cookies.get('user') || 'null');
+
+      const loginUserId = user?.id;
+
+      console.log('Login User ID:', loginUserId);
+      console.log('url', `${BASE_URL}/api/appointment-availability/next-7-days/4`);
+      const response = await fetch(`${BASE_URL}/api/appointment-availability/next-7-days/4`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Failed to load availability.');
+      }
+      console.log('Result:', result);
+      const formattedDates = (result.data || []).map((day) => ({
+        value: day.date.split('T')[0],
+
+        label: day.date.split('T')[0].split('-').reverse().join('-'),
+
+        dayName: day.day_name,
+
+        status: day.status,
+
+        reason: day.reason,
+
+        isWorking: day.status === 'WORKING',
+
+        morningEnabled: Number(day.morning_enabled) === 1,
+
+        morningStartTime: day.morning_start_time,
+
+        morningEndTime: day.morning_end_time,
+
+        eveningEnabled: Number(day.evening_enabled) === 1,
+
+        eveningStartTime: day.evening_start_time,
+
+        eveningEndTime: day.evening_end_time,
+      }));
+      console.log('Formatted Dates:', formattedDates);
+      setDates(formattedDates);
+      //console.log("Available Dates1 Loaded:", dates1);
+    } catch (error) {
+      console.error('Failed to load appointment dates:', error);
+
+      setDates([]);
+    } finally {
+      setLoadingDates(false);
+    }
+  };
+
+  /*====================================
+    GET AVAILABLE TIME SLOTS
+
+    TODAY:
+    CURRENT TIME + 40 MINUTES
+
+    FUTURE DATE:
+    ALL SLOTS
+  ====================================*/
+
+  const getAvailableTimeSlots = (selectedDate) => {
+    /*----------------------------------
+      NO DATE SELECTED
+    ----------------------------------*/
+
+    // if (!selectedDate) {
+    //   return TIME_SLOTS;
+    // }
+
+    /*----------------------------------
+      FUTURE DATE
+    ----------------------------------*/
+
+    // if (selectedDate !== today) {
+    //   return TIME_SLOTS;
+    // }
+
+    /*----------------------------------
+      TODAY
+    ----------------------------------*/
+
+    const currentDate = new Date();
+
+    const currentHours = currentDate.getHours();
+
+    const currentMinutes = currentDate.getMinutes();
+
+    const currentTimeInMinutes = currentHours * 60 + currentMinutes;
+
+    const minimumBookingTime = currentTimeInMinutes + 40;
+
+    /*----------------------------------
+      FILTER SLOTS
+    ----------------------------------*/
+
+    return TIME_SLOTS.filter((slot) => {
+      const slotTimeInMinutes = convertTimeToMinutes(slot.from);
+
+      return slotTimeInMinutes >= minimumBookingTime;
+    });
+  };
+
+  /*====================================
+    AVAILABLE TIME SLOTS
+  ====================================*/
+
+  const availableTimeSlots = getAvailableTimeSlots(formData.appointment_date);
+  const loadAvailableTimeSlots2 = async (selectedDate) => {
+    if (!selectedDate) {
+      setAvailableTimeSlots2([]);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(Cookies.get('user') || 'null');
+
+      const loginUserId = user?.id;
+
+      console.log('Login User ID:', loginUserId);
+      const branchId = user?.branchId;
+      //console.log(`${BASE_URL}/api/appointment-availability/slots/${branchId}/${selectedDate}`);
+      const response = await fetch(
+        `${BASE_URL}/api/appointment-availability/slots/${branchId}/${selectedDate}`,
+        {
+          method: 'GET',
+          headers: {
+            //Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      const result = await response.json();
+      console.log('Time Slots Result:', result);
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Failed to load time slots.');
+      }
+
+      const formattedSlots = (result.slots || [])
+        .filter((slot) => slot.available)
+        .map((slot) => ({
+          value: slot.value,
+          label: slot.label,
+          from: slot.time_from, // + " " + (slot.session == "MORNING" ? "AM" : "PM"),
+          to: slot.time_to, // + " " + (slot.session == "MORNING" ? "AM" : "PM")
+        }));
+      console.log('Formatted Time Slots111:', formattedSlots);
+      console.log('Available Time Slots222:', formattedSlots);
+
+      setAvailableTimeSlots2(formattedSlots);
+      console.log('availableTimeSlots2:', availableTimeSlots2);
+    } catch (error) {
+      console.error('Error loading time slots:', error);
+
+      setAvailableTimeSlots2([]);
+    }
+  };
+  /*====================================
+    GET SELECTED TIME SLOT
+  ====================================*/
+
+  const getSelectedSlot = () => {
+    return availableTimeSlots2.find((slot) => slot.label === formData.appointment_time);
+  };
+
+  //const appointment_fee = 100; // Set the appointment fee here
+  //const [appointmentFee, setAppointmentFee] = useState(150); // Set the appointment fee here
+  // APPOINTMENT FEE - DYNAMIC BASED ON APPOINTMENT TYPE
 
   const [loading, setLoading] = useState(false);
 
@@ -36,58 +305,58 @@ export default function AddAppointmentForm() {
   // ==========================================
 
   const handleFormKeyDown = (e) => {
-    if (!formRef.current) return;
+    // if (!formRef.current) return;
 
-    const focusableElements = Array.from(
-      formRef.current.querySelectorAll(
-        'input:not([type="radio"]):not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
-      )
-    );
+    // const focusableElements = Array.from(
+    //   formRef.current.querySelectorAll(
+    //     'input:not([type="radio"]):not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+    //   )
+    // );
 
-    const currentIndex = focusableElements.indexOf(document.activeElement);
+    // const currentIndex = focusableElements.indexOf(document.activeElement);
 
-    // DOWN ARROW - NEXT INPUT
+    // // DOWN ARROW - NEXT INPUT
 
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
+    // if (e.key === 'ArrowDown') {
+    //   e.preventDefault();
 
-      if (currentIndex === -1) {
-        focusableElements[0]?.focus();
-        return;
-      }
+    //   if (currentIndex === -1) {
+    //     focusableElements[0]?.focus();
+    //     return;
+    //   }
 
-      const nextIndex = currentIndex < focusableElements.length - 1 ? currentIndex + 1 : 0;
+    //   const nextIndex = currentIndex < focusableElements.length - 1 ? currentIndex + 1 : 0;
 
-      focusableElements[nextIndex]?.focus();
-    }
+    //   focusableElements[nextIndex]?.focus();
+    // }
 
-    // UP ARROW - PREVIOUS INPUT
+    // // UP ARROW - PREVIOUS INPUT
 
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
+    // if (e.key === 'ArrowUp') {
+    //   e.preventDefault();
 
-      if (currentIndex === -1) {
-        focusableElements[focusableElements.length - 1]?.focus();
+    //   if (currentIndex === -1) {
+    //     focusableElements[focusableElements.length - 1]?.focus();
 
-        return;
-      }
+    //     return;
+    //   }
 
-      const previousIndex = currentIndex > 0 ? currentIndex - 1 : focusableElements.length - 1;
+    //   const previousIndex = currentIndex > 0 ? currentIndex - 1 : focusableElements.length - 1;
 
-      focusableElements[previousIndex]?.focus();
-    }
+    //   focusableElements[previousIndex]?.focus();
+    // }
 
-    // ENTER - SUBMIT FORM
+    // // ENTER - SUBMIT FORM
 
-    if (e.key === 'Enter') {
-      if (e.target.tagName === 'TEXTAREA') {
-        return;
-      }
+    // if (e.key === 'Enter') {
+    //   if (e.target.tagName === 'TEXTAREA') {
+    //     return;
+    //   }
 
-      e.preventDefault();
+    //   e.preventDefault();
 
-      formRef.current.requestSubmit();
-    }
+    //   formRef.current.requestSubmit();
+    // }
   };
 
   // ==========================================
@@ -97,11 +366,40 @@ export default function AddAppointmentForm() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    /*====================================
+      MOBILE NUMBER
+    ====================================*/
 
+    if (name === 'whatsapp_number') {
+      const numericValue = value.replace(/\D/g, '');
+
+      setFormData((previousData) => ({
+        ...previousData,
+
+        whatsapp_number: numericValue.substring(0, 10),
+      }));
+    }
+    /*====================================
+      OTHER INPUTS
+    ====================================*/
+    else {
+      setFormData((previousData) => ({
+        ...previousData,
+
+        [name]: value,
+
+        ...(name === 'appointment_date' ? { appointment_time: '' } : {}),
+      }));
+
+      /*====================================
+        DATE CHANGE
+
+        RESET INVALID TIME
+      ====================================*/
+      if (name === 'appointment_date') {
+        loadAvailableTimeSlots2(value);
+      }
+    }
     setErrors((prev) => ({
       ...prev,
       [name]: '',
@@ -123,7 +421,12 @@ export default function AddAppointmentForm() {
     const cash = Number(updatedData.cash || 0);
 
     const upi = Number(updatedData.upi || 0);
+    updatedData.cash = cash;
+    updatedData.upi = upi;
     updatedData.total = cash + upi;
+
+    const balance = updatedData.appointment_fee - updatedData.total;
+    updatedData.balance = balance;
 
     setFormData(updatedData);
 
@@ -142,12 +445,12 @@ export default function AddAppointmentForm() {
       'name',
       'age',
       'gender',
-      'mobile',
+      'whatsapp_number',
       //'address',
       //'problem',
       'appointmentType',
-      'appointmentDate',
-      'appointmentTime',
+      'appointment_date',
+      'appointment_time',
       'cash',
       'upi',
     ];
@@ -188,10 +491,10 @@ export default function AddAppointmentForm() {
     if (!formData.gender.trim()) {
       newErrors.gender = 'Gender is required';
     }
-    if (!formData.mobile.trim()) {
-      newErrors.mobile = 'Mobile number is required';
-    } else if (formData.mobile.length !== 10) {
-      newErrors.mobile = 'Mobile number must be 10 digits';
+    if (!formData.whatsapp_number.trim()) {
+      newErrors.whatsapp_number = 'Mobile number is required';
+    } else if (formData.whatsapp_number.length !== 10) {
+      newErrors.whatsapp_number = 'Mobile number must be 10 digits';
     }
     // if (!formData.address.trim()) {
     //   newErrors.address = 'Address is required';
@@ -203,11 +506,11 @@ export default function AddAppointmentForm() {
       newErrors.appointmentType = 'Appointment Type is required';
     }
     if (formData.appointmentType === 'Standard') {
-      if (!formData.appointmentDate) {
-        newErrors.appointmentDate = 'Date is required';
+      if (!formData.appointment_date) {
+        newErrors.appointment_date = 'Date is required';
       }
-      if (!formData.appointmentTime) {
-        newErrors.appointmentTime = 'Time Slot is required';
+      if (!formData.appointment_time) {
+        newErrors.appointment_time = 'Time Slot is required';
       }
     }
     if (formData.cash && isNaN(formData.cash)) {
@@ -216,6 +519,7 @@ export default function AddAppointmentForm() {
     if (formData.upi && isNaN(formData.upi)) {
       newErrors.upi = 'Only numbers allowed';
     }
+    console.log(newErrors);
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
@@ -234,6 +538,18 @@ export default function AddAppointmentForm() {
     e.preventDefault();
 
     if (!validateForm()) return;
+    /*====================================
+      GET SELECTED SLOT
+    ====================================*/
+    let selectedSlot;
+    if (formData.appointmentType == 'Standard') {
+      selectedSlot = getSelectedSlot();
+
+      if (!selectedSlot) {
+        setSuccess('❌ Please select a valid appointment time.');
+        return;
+      }
+    }
 
     setLoading(true);
 
@@ -245,6 +561,10 @@ export default function AddAppointmentForm() {
       console.log('Token:', token);
 
       console.log('User:', user);
+
+      console.log('JSON.parse(User):', JSON.parse(user));
+
+      console.log('User?.branchid', JSON.parse(user)?.branchId);
 
       if (!token) {
         toast.error('Token not found. Please login again.');
@@ -261,18 +581,37 @@ export default function AddAppointmentForm() {
 
         gender: formData.gender,
 
-        mobileNumber: formData.mobile,
+        whatsapp_number: `+91${formData.whatsapp_number}`,
 
         // address: formData.address,
 
         // problem: formData.problem,
 
-        appointmentType: formData.appointmentType,
+        appointment_type: formData.appointmentType,
 
-        availableDate: formData.appointmentType === 'Standard' ? formData.appointmentDate : null,
+        appointment_date:
+          formData.appointmentType === 'Standard' ? formData.appointment_date : null,
 
         availableTimeSlot:
-          formData.appointmentType === 'Standard' ? formData.appointmentTime : null,
+          formData.appointmentType === 'Standard' ? formData.appointment_time : null,
+
+        appointment_time:
+          formData.appointmentType === 'Standard'
+            ? selectedSlot.from.split(':')[0] >= 12
+              ? selectedSlot.from.split(':')[0] - 12 + ':' + selectedSlot.from.split(':')[1] + ' PM'
+              : selectedSlot.from.split(':')[0] + ':' + selectedSlot.from.split(':')[1] + ' AM'
+            : null,
+
+        appointment_time_to:
+          formData.appointmentType === 'Standard'
+            ? selectedSlot.to.split(':')[0] >= 12
+              ? selectedSlot.to.split(':')[0] - 12 + ':' + selectedSlot.to.split(':')[1] + ' PM'
+              : selectedSlot.to.split(':')[0] + ':' + selectedSlot.to.split(':')[1] + ' AM'
+            : null,
+
+        branch_id: JSON.parse(user)?.branchId,
+
+        appointment_fee: Number(formData.appointment_fee),
 
         cash: Number(formData.cash || 0),
 
@@ -283,7 +622,7 @@ export default function AddAppointmentForm() {
 
       console.log('Sending Data:', appointmentData);
 
-      const response = await fetch(`${BASE_URL}/api/clinic/appointments`, {
+      const response = await fetch(`${BASE_URL}/api/appointmentByClinic/createByClinic`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -347,12 +686,13 @@ export default function AddAppointmentForm() {
         name: '',
         age: '',
         gender: '',
-        mobile: '',
+        whatsapp_number: '',
         // address: '',
         // problem: '',
         appointmentType: 'Instant',
-        appointmentDate: '',
-        appointmentTime: '',
+        appointment_date: '',
+        appointment_time: '',
+        appointment_fee: formData.appointment_fee,
         cash: '',
         upi: '',
         total: '',
@@ -445,15 +785,15 @@ export default function AddAppointmentForm() {
 
               <div className="form-group">
                 <label>
-                  Mobile Number <span>*</span>{' '}
+                  Mobile/WA Number <span>*</span>{' '}
                 </label>
 
                 <input
                   type="tel"
-                  name="mobile"
+                  name="whatsapp_number"
                   placeholder="Enter Mobile Number"
                   maxLength="10"
-                  value={formData.mobile}
+                  value={formData.whatsapp_number}
                   onChange={handleChange}
                 />
 
@@ -544,15 +884,23 @@ export default function AddAppointmentForm() {
                       Available Date <span>*</span>
                     </label>
 
-                    <input
-                      type="date"
-                      name="appointmentDate"
-                      value={formData.appointmentDate}
+                    <FaCalendarAlt />
+                    <select
+                      name="appointment_date"
+                      value={formData.appointment_date}
                       onChange={handleChange}
-                    />
+                    >
+                      <option value="">Select Appointment Date</option>
+                      {dates1.map((date) => (
+                        <option key={date.value} value={date.value} disabled={!date.isWorking}>
+                          {date.label} ({date.dayName})
+                          {!date.isWorking ? ` - ${date.reason || 'Clinic Closed'}` : ''}
+                        </option>
+                      ))}
+                    </select>
 
-                    {errors.appointmentDate && (
-                      <p className="error-text">{errors.appointmentDate}</p>
+                    {errors.appointment_date && (
+                      <p className="error-text">{errors.appointment_date}</p>
                     )}
                   </div>
 
@@ -563,43 +911,31 @@ export default function AddAppointmentForm() {
                       Available Time Slot <span>*</span>
                     </label>
 
-                    <select
-                      name="appointmentTime"
-                      value={formData.appointmentTime}
-                      onChange={handleChange}
-                    >
-                      <option value=""> Select Time </option>
+                    <div className="appointment-input full-width">
+                      <FaClock />
 
-                      <option value="09:00 AM"> 09:00 AM</option>
+                      <select
+                        name="appointment_time"
+                        value={formData.appointment_time}
+                        onChange={handleChange}
+                      >
+                        <option value="">
+                          {availableTimeSlots2.length === 0
+                            ? 'Time Slots Not Available For Selected Date'
+                            : 'Select Available Time'}
+                        </option>
 
-                      <option value="10:00 AM"> 10:00 AM</option>
+                        {availableTimeSlots2.map((slot) => (
+                          <option key={slot.value} value={slot.label}>
+                            {slot.label}
+                          </option>
+                        ))}
+                      </select>
 
-                      <option value="11:00 AM">11:00 AM </option>
-
-                      <option value="12:00 PM"> 12:00 PM </option>
-
-                      <option value="01:00 PM">01:00 PM </option>
-
-                      <option value="02:00 PM"> 02:00 PM</option>
-
-                      <option value="03:00 PM">03:00 PM</option>
-
-                      <option value="04:00 PM"> 04:00 PM</option>
-
-                      <option value="05:00 PM"> 05:00 PM </option>
-
-                      <option value="06:00 PM">06:00 PM </option>
-
-                      <option value="07:00 PM">07:00 PM </option>
-
-                      <option value="08:00 PM">08:00 PM</option>
-
-                      <option value="09:00 PM"> 09:00 PM </option>
-                    </select>
-
-                    {errors.appointmentTime && (
-                      <p className="error-text">{errors.appointmentTime}</p>
-                    )}
+                      {errors.appointment_time && (
+                        <p className="error-text">{errors.appointment_time}</p>
+                      )}
+                    </div>
                   </div>
                 </>
               )}
@@ -614,7 +950,8 @@ export default function AddAppointmentForm() {
                 {/* AMOUNT - ONLY HEADING */}
 
                 <div className="form-group">
-                  <label>Amount</label>
+                  <label>Appointment Fee Amount</label>
+                  <label className="amount-label">₹ {formData.appointment_fee}</label>
                 </div>
 
                 {/* CASH */}
@@ -653,14 +990,26 @@ export default function AddAppointmentForm() {
 
                 <div className="form-group">
                   <label>Total</label>
-
-                  <input type="number" value={formData.total} readOnly />
+                  <label className="amount-label" value={formData.total}>
+                    {formData.total}
+                  </label>
                 </div>
+                <label className="amount-label">
+                  {formData.balance > 0
+                    ? `Balance to be paid: ₹ ${formData.balance}`
+                    : formData.balance < 0
+                      ? `Excess amount paid: ₹ ${-formData.balance}`
+                      : 'Payment complete'}
+                </label>
               </div>
 
               {/* SUBMIT BUTTON */}
 
-              <button type="submit" className="submit-btn" disabled={loading}>
+              <button
+                type="submit"
+                className="submit-btn"
+                disabled={loading || formData.balance !== 0}
+              >
                 {loading ? 'Saving...' : 'Save Appointment'}
               </button>
             </form>
@@ -670,4 +1019,6 @@ export default function AddAppointmentForm() {
     </>
   );
 }
+
+//export default AddAppointmentForm;
 //endregion AddAppointmentForm Component

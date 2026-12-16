@@ -524,23 +524,17 @@ const AppointmentForm = () => {
     });
   };
 
-  /*====================================
-    AVAILABLE TIME SLOTS
-  ====================================*/
+  // AVAILABLE TIME SLOTS
 
   const availableTimeSlots = getAvailableTimeSlots(formData.appointment_date);
 
-  /*====================================
-    GET SELECTED TIME SLOT
-  ====================================*/
+  //GET SELECTED TIME SLOT
 
   const getSelectedSlot = () => {
     return availableTimeSlots2.find((slot) => slot.label === formData.appointment_time);
   };
 
-  /*====================================
-    VALIDATION
-  ====================================*/
+  //VALIDATION
 
   const validateForm = () => {
     const newErrors = {};
@@ -693,30 +687,19 @@ const AppointmentForm = () => {
       /*====================================
         CONSOLE REQUEST
       ====================================*/
-
       console.log('====================================');
-
       console.log('APPOINTMENT API REQUEST');
-
       console.log('====================================');
-
       console.log('API URL:', API.APPOINTMENT);
-
       console.log('SELECTED SLOT:', selectedSlot.label);
-
       console.log('APPOINTMENT FROM:', selectedSlot.from);
-
       console.log('APPOINTMENT From [0]:', selectedSlot.from.split(':')[0]);
       console.log('APPOINTMENT From [1]:', selectedSlot.from.split(':')[1]);
       console.log('APPOINTMENT TO [0]:', selectedSlot.to.split(':')[0]);
       console.log('APPOINTMENT TO [1]:', selectedSlot.to.split(':')[1]);
-
       console.log('APPOINTMENT TO:', selectedSlot.to);
-
       console.log('REQUEST BODY:', appointmentData);
-
       console.log('====================================');
-
       /*====================================
         CALL APPOINTMENT API
       ====================================*/

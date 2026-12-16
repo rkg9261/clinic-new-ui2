@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import Cookies from "js-cookie";
+import { useState, useEffect, useRef } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import Cookies from 'js-cookie';
 
 import {
   FaThLarge,
@@ -11,9 +11,9 @@ import {
   FaSignOutAlt,
   FaChartLine,
   FaBars,
-} from "react-icons/fa";
+} from 'react-icons/fa';
 
-import "./Sidebar1.css";
+import './Sidebar1.css';
 
 const Sidebar1 = () => {
   const navigate = useNavigate();
@@ -30,11 +30,11 @@ const Sidebar1 = () => {
   // =============================
 
   useEffect(() => {
-    const token = Cookies.get("token");
-    const storedUser = Cookies.get("user");
+    const token = Cookies.get('token');
+    const storedUser = Cookies.get('user');
 
     if (!token || !storedUser) {
-      navigate("/");
+      navigate('/');
       return;
     }
 
@@ -42,15 +42,15 @@ const Sidebar1 = () => {
       const parsedUser = JSON.parse(storedUser);
       setUser(parsedUser);
 
-      console.log("Logged User:", parsedUser);
+      console.log('Logged User:', parsedUser);
     } catch (error) {
       console.log(error);
 
-      Cookies.remove("token");
-      Cookies.remove("refreshToken");
-      Cookies.remove("user");
+      Cookies.remove('token');
+      Cookies.remove('refreshToken');
+      Cookies.remove('user');
 
-      navigate("/");
+      navigate('/');
     }
   }, [navigate]);
 
@@ -60,24 +60,15 @@ const Sidebar1 = () => {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setShowProfile(false);
       }
     };
 
-    document.addEventListener(
-      "click",
-      handleClickOutside
-    );
+    document.addEventListener('click', handleClickOutside);
 
     return () => {
-      document.removeEventListener(
-        "click",
-        handleClickOutside
-      );
+      document.removeEventListener('click', handleClickOutside);
     };
   }, []);
 
@@ -96,16 +87,10 @@ const Sidebar1 = () => {
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleSidebarOutside
-    );
+    document.addEventListener('mousedown', handleSidebarOutside);
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleSidebarOutside
-      );
+      document.removeEventListener('mousedown', handleSidebarOutside);
     };
   }, []);
 
@@ -114,44 +99,33 @@ const Sidebar1 = () => {
   // =============================
 
   const handleLogout = () => {
-    Cookies.remove("token");
-    Cookies.remove("refreshToken");
-    Cookies.remove("user");
+    Cookies.remove('token');
+    Cookies.remove('refreshToken');
+    Cookies.remove('user');
 
     setUser(null);
 
     console.clear();
 
-    navigate("/");
+    navigate('/');
   };
 
   return (
     <>
-    {/* =========================
+      {/* =========================
           TOP NAVBAR
       ========================= */}
 
       <div className="top-navbar-sidebar-admin">
+        <FaBars className="mobile-menu-icon" onClick={() => setSidebarOpen(!sidebarOpen)} />
 
-        <FaBars
-          className="mobile-menu-icon"
-          onClick={() =>
-            setSidebarOpen(!sidebarOpen)
-          }
-        />
-
-        <h3 className="admin-title">
-          Admin Panel
-        </h3>
+        <h3 className="admin-title">Admin Panel</h3>
 
         {/* =========================
             PROFILE
         ========================= */}
 
-        <div
-          className="profile-wrapper"
-          ref={dropdownRef}
-        >
+        <div className="profile-wrapper" ref={dropdownRef}>
           <FaUserCircle
             className="profile-icon-sidebar-admin"
             onClick={(e) => {
@@ -162,62 +136,40 @@ const Sidebar1 = () => {
 
           {showProfile && (
             <div className="profile-dropdown">
-
               <div className="profile-info">
+                <h4>{user?.name || 'No Name'}</h4>
 
-                <h4>
-                  {user?.name || "No Name"}
-                </h4>
+                <p>{user?.email || 'No Email'}</p>
 
-                <p>
-                  {user?.email || "No Email"}
-                </p>
+                <p>Role : {user?.role}</p>
 
-                <p>
-                  Role : {user?.role}
-                </p>
-
-                <p>
-                  ID : {user?.id}
-                </p>
-
+                <p>ID : {user?.id}</p>
               </div>
 
               <hr />
 
-               <button
-                onClick={() =>navigate("/admin-profile")}>
-                <FaUserCircle /> Profile  
-               </button>  
+              <button onClick={() => navigate('/admin-profile')}>
+                <FaUserCircle /> Profile
+              </button>
 
-            <button onClick={() => navigate("/admin-change-password") }>
-                <FaKey /> Change Password 
-               </button>
+              <button onClick={() => navigate('/admin-change-password')}>
+                <FaKey /> Change Password
+              </button>
 
               <button onClick={handleLogout}>
                 <FaSignOutAlt />
                 Logout
               </button>
-
             </div>
           )}
-
         </div>
-
       </div>
 
       {/* =========================
           MOBILE OVERLAY
       ========================= */}
 
-      {sidebarOpen && (
-        <div
-          className="sidebar-overlay"
-          onClick={() =>
-            setSidebarOpen(false)
-          }
-        />
-      )}
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
 
       {/* =========================
           SIDEBAR
@@ -225,33 +177,20 @@ const Sidebar1 = () => {
 
       <div
         ref={sidebarRef}
-        className={`sidebar-admin ${
-          sidebarOpen
-            ? "sidebar-open"
-            : "sidebar-close"
-        }`}
+        className={`sidebar-admin ${sidebarOpen ? 'sidebar-open' : 'sidebar-close'}`}
       >
-
         {/* =========================
             LOGO
         ========================= */}
 
         <div className="logo-section-sidebar-admin">
-
-          <img
-            src="/logo.png"
-            alt="Logo"
-            className="logo-sidebar-sidebar-admin"
-          />
+          <img src="/logo.png" alt="Logo" className="logo-sidebar-sidebar-admin" />
 
           <div className="logo-text-sidebar-admin">
-
             <h2>Krishna</h2>
 
             <p>ADVANCE PHYSIO</p>
-
           </div>
-
         </div>
 
         {/* =========================
@@ -259,16 +198,13 @@ const Sidebar1 = () => {
         ========================= */}
 
         <nav className="navbar-sidebar-admin">
-
-{/* Dashboard */}
+          {/* Dashboard */}
 
           <NavLink
             to="/dashboard-admin"
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              isActive
-                ? "menu-btn-sidebar-admin active"
-                : "menu-btn-sidebar-admin"
+              isActive ? 'menu-btn-sidebar-admin active' : 'menu-btn-sidebar-admin'
             }
           >
             <FaThLarge />
@@ -282,9 +218,7 @@ const Sidebar1 = () => {
             state={{ isEdit: false }}
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              isActive
-                ? "menu-btn-sidebar-admin active"
-                : "menu-btn-sidebar-admin"
+              isActive ? 'menu-btn-sidebar-admin active' : 'menu-btn-sidebar-admin'
             }
           >
             <FaPlusCircle />
@@ -297,9 +231,7 @@ const Sidebar1 = () => {
             to="/running-clinic"
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              isActive
-                ? "menu-btn-sidebar-admin active"
-                : "menu-btn-sidebar-admin"
+              isActive ? 'menu-btn-sidebar-admin active' : 'menu-btn-sidebar-admin'
             }
           >
             <FaHospital />
@@ -312,9 +244,7 @@ const Sidebar1 = () => {
             to="/suspended-clinic"
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              isActive
-                ? "menu-btn-sidebar-admin active"
-                : "menu-btn-sidebar-admin"
+              isActive ? 'menu-btn-sidebar-admin active' : 'menu-btn-sidebar-admin'
             }
           >
             <FaHospital />
@@ -327,29 +257,16 @@ const Sidebar1 = () => {
             to="/financial-report"
             onClick={() => setSidebarOpen(false)}
             className={({ isActive }) =>
-              isActive
-                ? "menu-btn-sidebar-admin active"
-                : "menu-btn-sidebar-admin"
+              isActive ? 'menu-btn-sidebar-admin active' : 'menu-btn-sidebar-admin'
             }
           >
             <FaChartLine />
             View Financial Report
           </NavLink>
-
         </nav>
-
       </div>
-
     </>
   );
 };
 
 export default Sidebar1;
-
-
-      
-    
-    
-    
-    
-  
