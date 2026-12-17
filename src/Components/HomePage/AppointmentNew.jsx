@@ -945,9 +945,17 @@ const AppointmentNew = () => {
 
                       <td>
                         <div className="an-time">
-                          <strong>{formatTime(appointment.appointmentTime)}</strong>
-
-                          <small>{getShift(appointment.appointmentTime)}</small>
+                          {appointment.appointmentType?.toUpperCase() === 'INSTANT' ? (
+                            <>
+                              <strong>{formatTime(appointment?.created_at.split('T')[1])}</strong>
+                              <small>{getShift(appointment.created_at)}</small>
+                            </>
+                          ) : (
+                            <>
+                              <strong>{formatTime(appointment.appointmentTime)}</strong>
+                              <small>{getShift(appointment.appointmentTime)}</small>
+                            </>
+                          )}
                           {/* {appointment.id} */}
                         </div>
                       </td>
