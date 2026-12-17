@@ -948,7 +948,7 @@ const AppointmentNew = () => {
                           <strong>{formatTime(appointment.appointmentTime)}</strong>
 
                           <small>{getShift(appointment.appointmentTime)}</small>
-                          {appointment.id}
+                          {/* {appointment.id} */}
                         </div>
                       </td>
                       <td>
@@ -1035,13 +1035,39 @@ const AppointmentNew = () => {
                           </span>
                         )}
                         {appointment.paymentStatus !== 'CAPTURED' ? (
+                          // <button
+                          //   onClick={() => handleRefreshStatus(appointment)}
+                          //   //disabled={refreshingId === row.id}
+                          //   className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700 disabled:bg-gray-400"
+                          // >
+                          //   {/* <FaSyncAlt /> */}
+                          //   <FaSyncAlt
+                          //     className={refreshingId === appointment.id ? 'animate-spin' : ''}
+                          //   />
+                          // </button>
                           <button
+                            type="button"
                             onClick={() => handleRefreshStatus(appointment)}
-                            //disabled={refreshingId === row.id}
-                            className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700 disabled:bg-gray-400"
+                            disabled={refreshingId === appointment.id}
+                            title="Refresh payment status"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: '26px',
+                              height: '26px',
+                              borderRadius: '6px',
+                              border: '1px solid #cbd5e1',
+                              backgroundColor:
+                                refreshingId === appointment.id ? '#e6f4f1' : '#f8fafc',
+                              color: '#0d9488',
+                              cursor: refreshingId === appointment.id ? 'not-allowed' : 'pointer',
+                              transition: 'all 0.15s ease',
+                            }}
+                            className="hover:border-teal-600 hover:bg-teal-50 disabled:opacity-60"
                           >
-                            {/* <FaSyncAlt /> */}
                             <FaSyncAlt
+                              size={12}
                               className={refreshingId === appointment.id ? 'animate-spin' : ''}
                             />
                           </button>
