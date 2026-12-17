@@ -26,7 +26,8 @@ const AppointmentNew = () => {
   const getWhatsAppLink = ({ patientName, date, time, phoneNumber }) => {
     // Clean phone number: remove spaces, dashes, or leading '+'
     const cleanPhone = phoneNumber.replace(/[^\d]/g, '');
-    console.log('cleanPhone', cleanPhone);
+    //console.log('cleanPhone', cleanPhone);
+
     // const messageTemplate = `हैलो ${patientName || '[Patient Name]'} 👋
 
     //   आपकी अपॉइंटमेंट ${date || '[Date]'} को ${time || '[Time]'} के लिए सफलतापूर्वक कन्फर्म हो गई है। ✅
@@ -53,7 +54,7 @@ const AppointmentNew = () => {
       • बुखार, अस्वस्थता या गर्भावस्था की स्थिति निश्चित रूप से सूचित करें।
 
       किसी अन्य सहायता के लिए हम से संपर्क करें। 🙏`;
-    console.log('msg', messageTemplate);
+    //console.log('msg', messageTemplate);
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageTemplate)}`;
   };
 
@@ -90,6 +91,51 @@ const AppointmentNew = () => {
   useEffect(() => {
     fetchAppointmentsByDate(selectedDate);
   }, [selectedDate]);
+  const [refreshingId, setRefreshingId] = useState(null);
+
+  const handleRefreshStatus = async (appointment) => {
+    setRefreshingId(appointment.id);
+
+    try {
+      const response = await fetch(
+        //'http://localhost:5000/api/payments/refresh-status',
+        API.VERIFY_PAYMENT_AFTER_APPOINTMENT,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            appointmentId: appointment.id,
+            razorpay_payment_id: appointment.razorpay_payment_id, // adjust key name if different
+            razorpay_order_id: appointment.razorpay_order_id, // adjust key name if different
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        alert(data.message || 'Could not refresh status');
+        return;
+      }
+
+      // Update the matching appointment's paymentStatus in state
+      setAppointments((prev) =>
+        prev.map((item) =>
+          item.id === appointment.id
+            ? {
+                ...item,
+                paymentStatus: data.status.toUpperCase(),
+              }
+            : item
+        )
+      );
+    } catch (err) {
+      console.error('Error refreshing payment:', err);
+      alert('Network error while checking payment status');
+    } finally {
+      setRefreshingId(null);
+    }
+  };
 
   // --------------------------------------------------
   // Date formatting for API
@@ -225,10 +271,10 @@ const AppointmentNew = () => {
     }
 
     const value = String(time).toUpperCase();
-    console.log('TIME VALUE:', value);
+    //console.log('TIME VALUE:', value);
     let hour = parseInt(value.replace(/[^0-9]/g, ''), 10);
     hour = parseInt(value.split(':')[0], 10);
-    console.log('HOUR:', hour);
+    //console.log('HOUR:', hour);
     if (value.includes('PM') && hour !== 12) {
       hour += 12;
     }
@@ -873,7 +919,7 @@ const AppointmentNew = () => {
                 <thead>
                   <tr>
                     <th>Time</th>
-
+                    <th>Type</th>
                     <th>
                       Patient Name
                       <span>(Age / Gender)</span>
@@ -900,9 +946,12 @@ const AppointmentNew = () => {
                           <strong>{formatTime(appointment.appointmentTime)}</strong>
 
                           <small>{getShift(appointment.appointmentTime)}</small>
+                          {appointment.id}
                         </div>
                       </td>
-
+                      <td>
+                        <strong>{appointment.appointment_type}</strong>
+                      </td>
                       {/* PATIENT */}
 
                       <td>
@@ -982,6 +1031,20 @@ const AppointmentNew = () => {
                               <FaTimesCircle /> Not Paid
                             </span>
                           </span>
+                        )}
+                        {appointment.paymentStatus !== 'CAPTURED' ? (
+                          <button
+                            onClick={() => handleRefreshStatus(appointment)}
+                            //disabled={refreshingId === row.id}
+                            className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700 disabled:bg-gray-400"
+                          >
+                            {/* <FaSyncAlt /> */}
+                            <FaSyncAlt
+                              className={refreshingId === appointment.id ? 'animate-spin' : ''}
+                            />
+                          </button>
+                        ) : (
+                          ''
                         )}
                         {/* <StatusBadge
                             status={

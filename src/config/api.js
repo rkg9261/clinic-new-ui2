@@ -53,6 +53,8 @@ export const API = {
 
   VERIFY_PAYMENT: `${BASE_URL}/api/payments/verify`,
 
+  VERIFY_PAYMENT_AFTER_APPOINTMENT: `${BASE_URL}/api/payments/verify-after-appointment`,
+
   // COUPON VALIDATION
   COUPON_VALIDATE: `${BASE_URL}/api/coupon/validate`,
   // Order creation with coupon
