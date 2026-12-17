@@ -43,17 +43,17 @@ const AppointmentNew = () => {
     //   किसी अन्य सहायता के लिए हम से संपर्क करें। 🙏`;
     const messageTemplate = `हैलो ${patientName || '[Patient Name]'} 👋
 
-      आपकी अपॉइंटमेंट ${date || '[Date]'} को ${time || '[Time]'} के लिए सफलतापूर्वक कन्फर्म हो गई है। ✅
+        आपकी अपॉइंटमेंट ${date || '[Date]'} को ${time || '[Time]'} के लिए सफलतापूर्वक कन्फर्म हो गई है। ✅
 
-      क्लिनिक आने से पहले कृपया ध्यान दें:
+        क्लिनिक आने से पहले कृपया ध्यान दें:
 
-      • कृपया अपॉइंटमेंट के समय से 15 मिनट पहले पहुँचें और ये मैसेज Reception पर दिखाएँ।
-      • देरी होने पर अपॉइंटमेंट Missed माना जा सकता है। ऐसे में नया अपॉइंटमेंट लेकर दोबारा फीस देनी होगी।
-      • यदि उपलब्ध हों तो, पुराने Medical Records, X-ray, MRI या डॉक्टर की पर्ची साथ लाएँ।
-      • किसी सर्जरी, इंजेक्शन या पुरानी बीमारी की जानकारी डॉक्टर को अवश्य दें।
-      • बुखार, अस्वस्थता या गर्भावस्था की स्थिति निश्चित रूप से सूचित करें।
+        • कृपया अपॉइंटमेंट के समय से 15 मिनट पहले पहुँचें और ये मैसेज Reception पर दिखाएँ।
+        • देरी होने पर अपॉइंटमेंट Missed माना जा सकता है। ऐसे में नया अपॉइंटमेंट लेकर दोबारा फीस देनी होगी।
+        • यदि उपलब्ध हों तो, पुराने Medical Records, X-ray, MRI या डॉक्टर की पर्ची साथ लाएँ।
+        • किसी सर्जरी, इंजेक्शन या पुरानी बीमारी की जानकारी डॉक्टर को अवश्य दें।
+        • बुखार, अस्वस्थता या गर्भावस्था की स्थिति निश्चित रूप से सूचित करें।
 
-      किसी अन्य सहायता के लिए हम से संपर्क करें। 🙏`;
+        किसी अन्य सहायता के लिए हम से संपर्क करें। 🙏`;
     //console.log('msg', messageTemplate);
     return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageTemplate)}`;
   };
@@ -117,18 +117,20 @@ const AppointmentNew = () => {
         alert(data.message || 'Could not refresh status');
         return;
       }
-
+      console.log('data', data);
       // Update the matching appointment's paymentStatus in state
       setAppointments((prev) =>
         prev.map((item) =>
           item.id === appointment.id
             ? {
                 ...item,
-                paymentStatus: data.status.toUpperCase(),
+                //paymentStatus: data.status?.toUpperCase() || '',
+                paymentStatus: data.success === true ? 'CAPTURED' : item.paymentStatus,
               }
             : item
         )
       );
+      console.log('appointment111111111:', appointments);
     } catch (err) {
       console.error('Error refreshing payment:', err);
       alert('Network error while checking payment status');
@@ -589,13 +591,13 @@ const AppointmentNew = () => {
   return (
     <div className="appointment-new-page">
       {/* ==========================================
-          MAIN LAYOUT
-      ========================================== */}
+            MAIN LAYOUT
+        ========================================== */}
 
       <div className="an-layout">
         {/* ======================================
-            LEFT SIDEBAR
-        ====================================== */}
+              LEFT SIDEBAR
+          ====================================== */}
 
         <aside className="an-sidebar">
           {/* CALENDAR */}
@@ -635,10 +637,10 @@ const AppointmentNew = () => {
                   <button
                     key={index}
                     className={`
-                        an-calendar-day
-                        ${!item.currentMonth ? 'an-other-month' : ''}
-                        ${selected ? 'an-selected-day' : ''}
-                      `}
+                          an-calendar-day
+                          ${!item.currentMonth ? 'an-other-month' : ''}
+                          ${selected ? 'an-selected-day' : ''}
+                        `}
                     onClick={() => {
                       setSelectedDate(item.date);
 
@@ -682,129 +684,129 @@ const AppointmentNew = () => {
 
           {/* QUICK FILTER */}
           {/*
-          <div className="an-card an-filter-card">
+            <div className="an-card an-filter-card">
 
-            <div className="an-section-title">
+              <div className="an-section-title">
 
-              <FaFilter />
+                <FaFilter />
 
-              <span>
-                Quick Filters
-              </span>
+                <span>
+                  Quick Filters
+                </span>
 
-            </div>
-
-
-            <label>
-              Shift
-            </label>
-
-            <select
-              value={shift}
-              onChange={(e) =>
-                setShift(e.target.value)
-              }
-            >
-
-              <option>
-                All Shifts
-              </option>
-
-              <option>
-                Morning
-              </option>
-
-              <option>
-                Afternoon
-              </option>
-
-              <option>
-                Evening
-              </option>
-
-            </select>
+              </div>
 
 
-            <label>
-              Status
-            </label>
+              <label>
+                Shift
+              </label>
 
-            <select
-              value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(
-                  e.target.value
-                )
-              }
-            >
-
-              <option>
-                All Status
-              </option>
-
-              <option>
-                Completed
-              </option>
-
-              <option>
-                Pending
-              </option>
-
-              <option>
-                Missed
-              </option>
-
-              <option>
-                Available
-              </option>
-
-            </select>
-
-
-            <label>
-              Patient Name / Phone
-            </label>
-
-            <div className="an-filter-search">
-
-              <FaSearch />
-
-              <input
-                type="text"
-                placeholder="Search by name or phone..."
-                value={search}
+              <select
+                value={shift}
                 onChange={(e) =>
-                  setSearch(e.target.value)
+                  setShift(e.target.value)
                 }
-              />
+              >
+
+                <option>
+                  All Shifts
+                </option>
+
+                <option>
+                  Morning
+                </option>
+
+                <option>
+                  Afternoon
+                </option>
+
+                <option>
+                  Evening
+                </option>
+
+              </select>
+
+
+              <label>
+                Status
+              </label>
+
+              <select
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(
+                    e.target.value
+                  )
+                }
+              >
+
+                <option>
+                  All Status
+                </option>
+
+                <option>
+                  Completed
+                </option>
+
+                <option>
+                  Pending
+                </option>
+
+                <option>
+                  Missed
+                </option>
+
+                <option>
+                  Available
+                </option>
+
+              </select>
+
+
+              <label>
+                Patient Name / Phone
+              </label>
+
+              <div className="an-filter-search">
+
+                <FaSearch />
+
+                <input
+                  type="text"
+                  placeholder="Search by name or phone..."
+                  value={search}
+                  onChange={(e) =>
+                    setSearch(e.target.value)
+                  }
+                />
+
+              </div>
+
+
+              <button
+                className="an-reset-btn"
+                onClick={() => {
+
+                  setShift("All Shifts");
+                  setStatusFilter("All Status");
+                  setSearch("");
+
+                }}
+              >
+
+                <FaSyncAlt />
+
+                Reset Filters
+
+              </button>
 
             </div>
-
-
-            <button
-              className="an-reset-btn"
-              onClick={() => {
-
-                setShift("All Shifts");
-                setStatusFilter("All Status");
-                setSearch("");
-
-              }}
-            >
-
-              <FaSyncAlt />
-
-              Reset Filters
-
-            </button>
-
-          </div>
-          */}
+            */}
         </aside>
 
         {/* ======================================
-            RIGHT CONTENT
-        ====================================== */}
+              RIGHT CONTENT
+          ====================================== */}
 
         <main className="an-content">
           {/* STATISTICS */}
@@ -1047,10 +1049,10 @@ const AppointmentNew = () => {
                           ''
                         )}
                         {/* <StatusBadge
-                            status={
-                              appointment.status
-                            }
-                          /> */}
+                              status={
+                                appointment.status
+                              }
+                            /> */}
                       </td>
 
                       {/* ACTION */}
