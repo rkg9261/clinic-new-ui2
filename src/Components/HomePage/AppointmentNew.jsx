@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { formatToIST, formatToISTDate, mysqlUtcToIst, timeAdder } from '../../utils/dateUtils';
 import {
   FaCalendarAlt,
   FaChevronLeft,
@@ -947,11 +948,18 @@ const AppointmentNew = () => {
                         <div className="an-time">
                           {appointment.appointmentType?.toUpperCase() === 'INSTANT' ? (
                             <>
-                              <strong>{formatTime(appointment?.created_at.split('T')[1])}</strong>
-                              <small>{getShift(appointment.created_at)}</small>
+                              <strong>
+                                {formatTime(timeAdder(appointment?.created_at, 330).split('T')[1])}
+                              </strong>
+                              <small>
+                                {getShift(
+                                  formatTime(timeAdder(appointment?.created_at, 330).split('T')[1])
+                                )}
+                              </small>
                             </>
                           ) : (
                             <>
+                              {appointment.appointmentTime}
                               <strong>{formatTime(appointment.appointmentTime)}</strong>
                               <small>{getShift(appointment.appointmentTime)}</small>
                             </>
